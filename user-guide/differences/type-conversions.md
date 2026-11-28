@@ -220,9 +220,7 @@ In the next simple plus example:
 | 2   | =2 + B1 | "2" |     |
 | 3   |         |     |     |
 
-In Excel the formula at A2 will give a #VALUE! error.
-
-**Note:** However, Codcel will always try to convert to the correct type. In this example, Codcel will give the result 4.
+Excel converts the text "2" in B1 to a number, so the formula at A2 gives 4, in Excel and in Codcel.
 
 Example 3:
 
@@ -241,14 +239,15 @@ In Codcel this will be caught at compile time, and an error will be given.
 However, if the formula contains a user input or external call then at runtime an error message will be shown and the
 calculation will not be performed:
 
-    Cannot convert "Hello" to a number
+    #VALUE! Cannot convert "Hello" to a number
 
 Example 3 makes sense, but Excel works differently if it is expecting a range of cells.
 
 ## Cell ranges
 
-In Excel if a range of cells is used in a calculation, then invalid values may be ignored.
-An example of such a formula is "SUM":
+When a function reads a range of cells, Excel applies different rules from when it is given a
+value directly. Text, TRUE and FALSE passed directly are converted; in a range they are silently
+skipped. An example of such a function is SUM:
 
 SUM(number1, [number2], ...)
 
@@ -260,8 +259,7 @@ Example 4:
 | 2   | =SUM(2; "Hello") |     |     |
 | 3   |                  |     |     |
 
-In example 4 at cell A2, Excel will raise an error: #VALUE!. However, in Example 5 it will not
-raise an error:
+At A2, Excel gives the error #VALUE!, because "Hello" is passed directly and is not a number.
 
 Example 5:
 
@@ -271,8 +269,7 @@ Example 5:
 | 2   | =SUM(2; B1; 2) |         |     |
 | 3   |                |         |     |
 
-Here, the result of A2 will be 4. Here the value "Hello" at cell B1 is simply ignored, and the SUM is calculated by 2
-and 2.
+Here Excel gives 4: the text "Hello" in cell B1 is a reference, so it is skipped.
 
 Example 6:
 
@@ -282,9 +279,7 @@ Example 6:
 | 2   | =SUM(2; TRUE; "6"; 1) |     |     |
 | 3   |                       |     |     |
 
-Interestingly in Example 6, the result is 10.  It is 2 + (TRUE is 1) + 6 + 1 = 10.
-
-However, in Example 7, if you move TRUE and "6" into separate cells they are ignored.
+Excel gives 10: 2 + (TRUE is 1) + 6 + 1. Values passed directly are converted.
 
 Example 7:
 
@@ -294,116 +289,66 @@ Example 7:
 | 2   | =SUM(2; C2; C1; 1) |     | TRUE |
 | 3   |                    |     |      |
 
-In Example 7, SUM will give the answer 3, because "6" and TRUE are ignored.
+Excel gives 3: the text "6" and TRUE are in cells, so both are skipped.
 
-In Codcel Example 7 and Example 6 the value will be 10.  Codcel will always do type conversion where possible.
+Skipping is convenient in a spreadsheet, but in a production calculation it hides bad data. A
+premium cell that holds the text "120" instead of the number 120 drops out of the total, and
+the result is silently wrong. Codcel's strict-type-conversion option turns these silent skips
+into errors.
 
-How does Codcel handle Example 4 and Example 5.  To recap, Example 4 raised an error and Example 5 did not:
+## strict-type-conversion
 
-Example 4:
+**Note:** The default setting for strict-type-conversion is true.
 
-|     | A                | B   | C   |
-|-----|------------------|-----|-----|
-| 1   |                  |     |     |
-| 2   | =SUM(2; "Hello") |     |     |
-| 3   |                  |     |     |
+Strict type conversion changes one thing only: **text in a range that Excel would silently
+skip becomes a `#VALUE!` error**. Everything else follows Excel in both modes.
 
-Example 5:
+| Value                                                        | strict off (Excel)     | strict on (default)            |
+|--------------------------------------------------------------|------------------------|--------------------------------|
+| Value passed directly: `SUM(2;"12")`, `SUM(2;"Hello")`, `SUM(2;TRUE)` | 14, #VALUE!, 3 | 14, #VALUE!, 3                |
+| Blank cell, or `""` returned by a formula, in a range        | skipped                | skipped                        |
+| Text in a range, including numbers stored as text (`"12"`)   | skipped                | **#VALUE!**                    |
+| TRUE or FALSE in a range                                     | skipped                | skipped                        |
+| Error in a range (`#N/A`, `#DIV/0!`, ...)                    | the result is the error | the result is the error       |
+| Text in SUMPRODUCT's arrays                                  | counted as 0           | **#VALUE!**                    |
+| Text in the sum/average range of SUMIF(S), AVERAGEIF(S), MAXIFS, MINIFS | skipped     | **#VALUE!** if the cell's row matches the criteria |
 
-|     | A              | B       | C   |
-|-----|----------------|---------|-----|
-| 1   |                | "Hello" |     |
-| 2   | =SUM(2; B1; 2) |         |     |
-| 3   |                |         |     |
+The strict error names the function, the argument, the position in the range and the text, for
+example:
 
-As stated Codcel will always try to convert a type, however "Hello" cannot be converted to a number.
+    #VALUE! SUM: argument 1, cell 2 is the text "12" (strict type conversion reads no text in a range; correct the data, or turn strict type conversion off to skip it as Excel does)
 
-Should Codcel just ignore "Hello" as in Example 5 or should it raise an error as in example 4?
+The rules apply to the functions that skip text in ranges: SUM, PRODUCT, AVERAGE, MAX, MIN,
+SUMSQ, DEVSQ, AVEDEV, MEDIAN, MODE, GEOMEAN, HARMEAN, KURT, SKEW, STDEV, VAR (and their `.S`/`.P`
+forms), LARGE, SMALL, PERCENTILE, QUARTILE, RANK, PERCENTRANK, TRIMMEAN, SUBTOTAL, AGGREGATE,
+NPV, IRR, MIRR, SUMPRODUCT, SUMIF, SUMIFS, AVERAGEIF, AVERAGEIFS, MAXIFS, MINIFS, AND, OR and XOR.
+A range can be a cell reference, an area, a named range, an array constant such as `{1;"2"}`, or
+a reference returned by INDEX, OFFSET or INDIRECT.
 
-To solve this problem, Codcel has an option called strict-type-conversion.  If it is set to true, then "Hello" will not be ignored an error will be raised.  
+Functions that read text on purpose follow Excel in both modes: the A-functions (AVERAGEA, MAXA,
+MINA, STDEVA, STDEVPA, VARA, VARPA) count text in a range as 0, and COUNT, COUNTA and COUNTIF(S)
+count as Excel does.
 
-However, if strict-type-conversion is set to false then "Hello" will be ignored and the calculation will be performed.
+When strict type conversion is on and Codcel finds constant text inside a range one of these
+functions reads, such as a header row included in `SUM(B1:B10)`, it warns when the code is
+generated ([T34](../error-codes.md#t34-text-in-a-range-that-an-aggregate-reads)), so you can fix
+the range before the formula runs.
 
-**Note:** The default setting for strict-type-conversion is false.
+### The examples with strict-type-conversion set to true
 
-## strict-type-conversion set to true
+- Example 4, `=SUM(2; "Hello")`: #VALUE!, as in Excel.
+- Example 5, `=SUM(2; B1; 2)` with "Hello" in B1: #VALUE!, because B1 holds text.
+- Example 6, `=SUM(2; TRUE; "6"; 1)`: 10, as in Excel.
+- Example 7, `=SUM(2; C2; C1; 1)` with "6" and TRUE in cells: #VALUE!, because C1 holds the
+  text "6". TRUE in C2 alone would be skipped, giving 3.
 
-Example 4:
+### The examples with strict-type-conversion set to false
 
-|     | A                | B   | C   |
-|-----|------------------|-----|-----|
-| 1   |                  |     |     |
-| 2   | =SUM(2; "Hello") |     |     |
-| 3   |                  |     |     |
+All four examples give Excel's results: #VALUE!, 4, 10 and 3.
 
-In this Example 4 an error will be raised. 
+## Performance
 
-Example 5:
-
-|     | A              | B       | C   |
-|-----|----------------|---------|-----|
-| 1   |                | "Hello" |     |
-| 2   | =SUM(2; B1; 2) |         |     |
-| 3   |                |         |     |
-
-In this Example 5 an error will be raised.
-
-Example 6:
-
-|     | A                     | B   | C   |
-|-----|-----------------------|-----|-----|
-| 1   |                       |     |     |
-| 2   | =SUM(2; TRUE; "6"; 1) |     |     |
-| 3   |                       |     |     |
-
-Example 7:
-
-|     | A                  | B   | C    |
-|-----|--------------------|-----|------|
-| 1   |                    |     | "6"  |
-| 2   | =SUM(2; C2; C1; 1) |     | TRUE |
-| 3   |                    |     |      |
-
-Just to clarify in Example 6 and Example 7, the result will be 10.  Codcel will always perform type conversions where it is possible.
-
-## strict-type-conversion set to false
-
-Example 4:
-
-|     | A                | B   | C   |
-|-----|------------------|-----|-----|
-| 1   |                  |     |     |
-| 2   | =SUM(2; "Hello") |     |     |
-| 3   |                  |     |     |
-
-In this Example 4 the result will be 2.  Codcel will ignore "Hello".
-
-Example 5:
-
-|     | A              | B       | C   |
-|-----|----------------|---------|-----|
-| 1   |                | "Hello" |     |
-| 2   | =SUM(2; B1; 2) |         |     |
-| 3   |                |         |     |
-
-In this Example 5 the result will be 4.  Codcel will ignore "Hello".
-
-Example 6:
-
-|     | A                     | B   | C   |
-|-----|-----------------------|-----|-----|
-| 1   |                       |     |     |
-| 2   | =SUM(2; TRUE; "6"; 1) |     |     |
-| 3   |                       |     |     |
-
-Example 7:
-
-|     | A                  | B   | C    |
-|-----|--------------------|-----|------|
-| 1   |                    |     | "6"  |
-| 2   | =SUM(2; C2; C1; 1) |     | TRUE |
-| 3   |                    |     |      |
-
-Just to clarify in Example 6 and Example 7, the result will be 10.  Codcel will always perform type conversions where it is possible.
-
-**Note:**: Due to the differences between the way Excel and Codcel handle types, there may be test results that do not match the test results in Excel.  However, by correctly using the correct types in Excel to start with, these should be generally avoided.
+Strict type conversion has no measurable cost: SUM, AVERAGE, MAX and MEDIAN take the same time
+with it on or off, over 10 to 10,000 cells. Whether an argument is a value or a range is decided
+when the code is generated, and the strict check is a single comparison on values that are
+already being examined. The error message is only built when a calculation fails.

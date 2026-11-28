@@ -108,6 +108,18 @@ These codes appear when generating code for a specific output target:
 
 ---
 
+### T34 - Text in a range that an aggregate reads
+
+**Type:** Warning
+
+**Message:** {FUNCTION} at {sheet}!{cell} reads the text "{text}" in a range: with strict type conversion this is an error when the formula runs
+
+**Shown when:** strict type conversion is on (the default) and a range or array constant read by SUM, AVERAGE, MAX, MIN, PRODUCT, MEDIAN, AND, OR or a similar function holds constant text, such as a header row or a number stored as text.
+
+**Fix:** Exclude the text from the range (for example `SUM(B2:B10)` rather than `SUM(B1:B10)`), store numbers as numbers, or turn strict type conversion off to skip text in ranges as Excel does. See [Type Conversions](./differences/type-conversions.md).
+
+---
+
 ### T6 - No calculations to process
 
 **Type:** Error
