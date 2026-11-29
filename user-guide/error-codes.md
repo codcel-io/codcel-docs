@@ -114,7 +114,7 @@ These codes appear when generating code for a specific output target:
 
 **Message:** {FUNCTION} at {sheet}!{cell} reads the text "{text}" in a range: with strict type conversion this is an error when the formula runs (or "when the branch that returns it is taken")
 
-**Shown when:** strict type conversion is on (the default) and a range or array constant read by SUM, AVERAGE, MAX, MIN, PRODUCT, MEDIAN, AND, OR or a similar function holds constant text, such as a header row or a number stored as text. A range returned by IF, IFS, CHOOSE or SWITCH is checked too: `SUM(IF(C1>0, B1:B10, 0))` warns that the text is an error when that branch is taken, while a constant selector checks only the branch it picks (`SUM(IF(FALSE, B1:B10, 0))` gives no warning).
+**Shown when:** strict type conversion is on (the default) and a range or array constant read by SUM, AVERAGE, MAX, MIN, PRODUCT, MEDIAN, AND, OR or a similar function holds constant text, such as a header row or a number stored as text. A range returned by IF, IFS, CHOOSE or SWITCH is checked too: `SUM(IF(C1>0, B1:B10, 0))` warns that the text is an error when that branch is taken, while a constant selector checks only the branch it picks (`SUM(IF(FALSE, B1:B10, 0))` gives no warning). So is a range read through a LET name (`LET(x, B1:B10, SUM(x))`) or passed by MAP, REDUCE, SCAN, BYROW or BYCOL to their LAMBDA (`MAP(B1:B10, LAMBDA(v, SUM(v)))`).
 
 **Fix:** Exclude the text from the range (for example `SUM(B2:B10)` rather than `SUM(B1:B10)`), store numbers as numbers, or turn strict type conversion off to skip text in ranges as Excel does. See [Type Conversions](./differences/type-conversions.md).
 
