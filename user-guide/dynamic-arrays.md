@@ -96,10 +96,29 @@ Codcel supports all standard Excel 365 dynamic array functions:
 
 ---
 
+## Formulas Not Entered as Arrays (Implicit Intersection)
+
+A formula saved by older Excel, or written by a tool other than Excel, may be a plain formula
+rather than an array formula. Excel shows one value for it, applying implicit intersection (the
+`@` operator, which current Excel displays in front of such formulas). Codcel does the same in
+`.xlsx` and `.xlsb` files, which record which formulas are array formulas:
+
+| Plain formula | Excel shows | Codcel returns |
+|---|---|---|
+| `=LINEST(K1:K5,L1:M5,TRUE,TRUE)` | the first value of the array | the same |
+| `=SEQUENCE(3)`, `=SORT(K1:K5)`, `=FILTER(...)`, `={4,5,6}` | the first value | the same |
+| `=K1:K5` in row 3 | K3, the cell in the formula's row | the same |
+| `=K1:K5` in row 12 | `#VALUE!` (no cell in that row) | the same |
+| `=K1:K5*2` in row 4, `=LINEST(...)+1` | the operator's operands reduced the same way | the same |
+
+The same formula entered as a dynamic array (current Excel's default) returns the whole array.
+
+---
+
 ## Limitations
 
 - **Spill references** (`A1#` syntax) are supported when the spill source is a known dynamic array formula
-- **Implicit intersection** (`@` operator) behaviour may differ from Excel in edge cases -- see [Differences](./differences.md)
+- **Implicit intersection** (`@` operator) is applied to the result of a plain formula, as above. Inside such a formula, a range where a function takes one value (`=ABS(K1:K5)`, `=SUM(K1:K5*2)`) is calculated as an array, as in a dynamic-array formula, where Excel would take the cell in the formula's row. So is a function that returns a reference (`=XLOOKUP(...)`, `=INDEX(K1:M5,0,3)`, `=OFFSET(...)`, `=TAKE(K1:K5,2)`) when its result is the whole formula.
 - Dynamic arrays in table columns are not supported -- tables use fixed schemas
 - `HSTACK` and `VSTACK` require every input to share the stacking dimension. Excel pads ragged input with `#N/A`; Codcel returns an error instead -- see [HSTACK](./lookup-and-reference-functions/h_stack.md)
 
