@@ -120,6 +120,18 @@ These codes appear when generating code for a specific output target:
 
 ---
 
+### T35 - A result Excel reduces to one cell at run time
+
+**Type:** Warning
+
+**Message:** {FUNCTION} returns a range whose size is known only at run time, which Excel reduces to the cell in the formula's row or column, in {sheet}!{cell}. Codcel calculates the whole result instead.
+
+**Shown when:** a plain formula (not entered as an array formula) in an `.xlsx` or `.xlsb` file uses, where one value is expected, a function whose result Excel narrows to one cell by [implicit intersection](./dynamic-arrays.md#formulas-not-entered-as-arrays-implicit-intersection), and that result depends on values only known when the formula runs: OFFSET with a calculated height or width, TAKE or DROP with calculated counts, TRIMRANGE, or INDIRECT of calculated text. OFFSET moving by a calculated number of rows or columns is worked out and gives no warning.
+
+**Fix:** Enter the formula as an array formula if the whole result is wanted, or say which cell to use: add `@` in Excel, or use INDEX on the result.
+
+---
+
 ### T6 - No calculations to process
 
 **Type:** Error

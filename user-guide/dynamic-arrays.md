@@ -99,26 +99,55 @@ Codcel supports all standard Excel 365 dynamic array functions:
 ## Formulas Not Entered as Arrays (Implicit Intersection)
 
 A formula saved by older Excel, or written by a tool other than Excel, may be a plain formula
-rather than an array formula. Excel shows one value for it, applying implicit intersection (the
-`@` operator, which current Excel displays in front of such formulas). Codcel does the same in
-`.xlsx` and `.xlsb` files, which record which formulas are array formulas:
+rather than an array formula. Excel calculates it the way Excel did before dynamic arrays: wherever
+one value is expected, a range becomes the cell of it in the formula's row (or column), and an array
+becomes its first value. Current Excel shows this as the `@` operator. Codcel does the same in
+`.xlsx` and `.xlsb` files, which record which formulas are array formulas.
 
-| Plain formula | Excel shows | Codcel returns |
+Where one value is expected depends on what each function's arguments take. Codcel uses the same
+rules as Excel 365, which it read from Excel for every function it supports:
+
+- **The result of the formula** is one value: `=K1:K5` in row 3 is K3, in row 12 `#VALUE!` (no cell
+  in that row); `=LINEST(...)`, `=SORT(K1:K5)` and `={4,5,6}` show their first value.
+- **An argument that takes one value** gets one: `=ABS(K1:K5)` in row 5 is `ABS(K5)`, and so are
+  IF's condition, VLOOKUP's lookup value, COUNTIF's criteria, TEXT's value and the like.
+- **An argument that takes a reference** (SUM's, COUNTIF's range, VLOOKUP's table) keeps its range:
+  `=SUM(K1:K5)` adds them all. An operator in it still reduces a range: `=SUM(K1:K5*2)` in row 3 is
+  `SUM(K3*2)`. An array is kept: `=SUM({1,2}*2)` is 6.
+- **An argument that takes an array** (SUMPRODUCT's, LOOKUP's lookup vector, INDEX's array,
+  MMULT's) is calculated as an array, with everything in it: `=SUMPRODUCT(LEN(K1:K5))` adds every
+  length. IF's arguments, VLOOKUP's lookup value and a LET's calculation are the exception, as in
+  Excel: `=SUMPRODUCT(IF(K1:K5>2,1,0))` reads one cell.
+- **A function that returns a reference** gives the cell of it in the formula's row or column,
+  worked out when the code is generated: `=INDEX(K1:M5,0,2)` in row 3 is L3, `=OFFSET(K1,0,1,5,1)`
+  in row 2 is L2, `=TAKE(L1:L5,-3)` in row 3 is L3, `=XLOOKUP(7,K1:K5,K1:M5)` in column L is the
+  found row's cell in L. IF, CHOOSE, IFS, SWITCH, IFERROR and IFNA return their branch the same way.
+- **LET names and named ranges** keep their range and are reduced where they are used:
+  `=LET(x,K1:K5,x*10)` in row 1 is `K1*10`, and `=Rates*2` for a range named Rates.
+
+| Plain formula | Cell | Excel and Codcel show |
 |---|---|---|
-| `=LINEST(K1:K5,L1:M5,TRUE,TRUE)` | the first value of the array | the same |
-| `=SEQUENCE(3)`, `=SORT(K1:K5)`, `=FILTER(...)`, `={4,5,6}` | the first value | the same |
-| `=K1:K5` in row 3 | K3, the cell in the formula's row | the same |
-| `=K1:K5` in row 12 | `#VALUE!` (no cell in that row) | the same |
-| `=K1:K5*2` in row 4, `=LINEST(...)+1` | the operator's operands reduced the same way | the same |
+| `=LINEST(K1:K5,L1:M5,TRUE,TRUE)` | any | the first value of the array |
+| `=K1:K5*2` | row 4 | `K4*2` |
+| `=ABS(K1:K5)` | row 8 | `#VALUE!` (no cell in that row) |
+| `=SUM(K1:K5*2)` | row 2 | `K2*2` |
+| `=SUMPRODUCT(LEN(K1:K5))` | any | the sum of every cell's length |
+| `=INDEX(K1:M5,4,0)` | column M | M4 |
+| `=XLOOKUP(99,K1:K5,K1:M5,"none")` | any | `none` (not found) |
 
 The same formula entered as a dynamic array (current Excel's default) returns the whole array.
+
+A few results are reduced at run time in a way Codcel cannot work out when it generates the code:
+OFFSET with a height or width that is calculated, TAKE or DROP with calculated counts, TRIMRANGE,
+and INDIRECT of calculated text. Codcel calculates the whole result for those and reports
+[warning T35](./error-codes.md#t35-a-result-excel-reduces-to-one-cell-at-run-time).
 
 ---
 
 ## Limitations
 
 - **Spill references** (`A1#` syntax) are supported when the spill source is a known dynamic array formula
-- **Implicit intersection** (`@` operator) is applied to the result of a plain formula, as above. Inside such a formula, a range where a function takes one value (`=ABS(K1:K5)`, `=SUM(K1:K5*2)`) is calculated as an array, as in a dynamic-array formula, where Excel would take the cell in the formula's row. So is a function that returns a reference (`=XLOOKUP(...)`, `=INDEX(K1:M5,0,3)`, `=OFFSET(...)`, `=TAKE(K1:K5,2)`) when its result is the whole formula.
+- **Implicit intersection** (`@` operator) follows Excel's rules for plain formulas, as above, except the results listed there that Excel reduces at run time ([T35](./error-codes.md#t35-a-result-excel-reduces-to-one-cell-at-run-time))
 - Dynamic arrays in table columns are not supported -- tables use fixed schemas
 - `HSTACK` and `VSTACK` require every input to share the stacking dimension. Excel pads ragged input with `#N/A`; Codcel returns an error instead -- see [HSTACK](./lookup-and-reference-functions/h_stack.md)
 
