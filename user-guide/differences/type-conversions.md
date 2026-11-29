@@ -325,6 +325,24 @@ NPV, IRR, MIRR, SUMPRODUCT, SUMIF, SUMIFS, AVERAGEIF, AVERAGEIFS, MAXIFS, MINIFS
 A range can be a cell reference, an area, a named range, an array constant such as `{1;"2"}`, or
 a reference returned by INDEX, OFFSET or INDIRECT.
 
+IF, IFS, CHOOSE and SWITCH return whichever branch is taken, as it is: a reference when the
+branch is a reference, a value when it is a value. With A1 holding the text "12",
+`=SUM(IF(TRUE; A1; 5))` reads A1 as a range (0 in Excel, #VALUE! with strict), while
+`=SUM(IF(FALSE; A1; "12"))` is 12 in both modes. IFERROR and IFNA return a value:
+`=SUM(IFERROR(A1; 0))` is 12.
+
+A LET name bound to a reference is a reference wherever it is used: `=LET(x; A1; SUM(x))` and
+`=SUM(LET(x; A1; x))` read A1 as a range, while `=LET(x; A1; SUM(x+0))` computes a value, 12.
+
+MAP, REDUCE and SCAN over a range pass each cell to their LAMBDA as a reference, as Excel does:
+`=SUM(MAP(A1:A2; LAMBDA(x; SUM(x))))` skips the text in A1:A2 (with strict, #VALUE!). Over an
+array constant or a computed array (`A1:A2*1`) they pass values. BYROW and BYCOL pass each row
+or column as a range.
+
+NPV's values follow the same rules, one period per value: a value passed directly converts
+(`=NPV(0.1; "12")` counts 12, `=NPV(0.1; "abc")` is #VALUE!), an empty argument is a period of 0,
+and text or TRUE in a referenced cell is skipped without using a period. NPV with no numbers is 0.
+
 Functions that read text on purpose follow Excel in both modes: the A-functions (AVERAGEA, MAXA,
 MINA, STDEVA, STDEVPA, VARA, VARPA) count text in a range as 0, and COUNT, COUNTA and COUNTIF(S)
 count as Excel does.
