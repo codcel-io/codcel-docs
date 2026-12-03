@@ -8,11 +8,12 @@ See LICENSE in the project root.
 
 # VBA Functions
 
-A formula can call a function written in the workbook's VBA, for example `=PremiumRate(B2, B3)`. Codcel converts formulas, not VBA, so it handles such a call like this:
+A formula can call a function written in the workbook's VBA, for example `=PremiumRate(B2, B3)`. Codcel handles such a call like this:
 
 1. Codcel reads the VBA project in the workbook (`.xlsm`, `.xlsb`, `.xls`) and finds the function the formula calls.
 2. The generated code calls a Rust function in its place, one Rust function per VBA function.
-3. You write that Rust function once. Codcel gives you a stub to start from, which holds the original VBA, and tests built from the results Excel saved.
+3. **With credits**, Codcel converts the VBA function to Rust itself, with VBA's own rules for numbers, text, dates, errors and arrays. A function it can't convert, and every function in a free (Non-Commercial) run, becomes a stub you write once in Rust. The stub holds the original VBA.
+4. Tests built from the results Excel saved check the Rust, whichever way it was written.
 
 Every target language uses the same Rust, because the other languages call the Rust calculation library.
 
@@ -22,9 +23,32 @@ In the Rust calculation library (`<project>-calculation/src`):
 
 | File | Owner | What it holds |
 |---|---|---|
-| `vba_manual.rs` | **You** | One function per VBA function, to write in Rust. Codcel writes this file once and **never overwrites it**, even with `--clean`. |
-| `vba/mod.rs` | Codcel | Lists each VBA function, its Rust function and the cells that call it. Replaced on every generation. |
+| `vba/converted.rs` | Codcel | The VBA functions converted to Rust. Each statement follows a comment with the VBA line it stands for. Replaced on every generation. |
+| `vba_manual.rs` | **You** | One function per VBA function that was not converted, to write in Rust. Codcel writes this file once and **never overwrites it**, even with `--clean`. |
+| `vba/mod.rs` | Codcel | Lists each VBA function, its Rust function, whether it was converted (or why not) and the cells that call it. Replaced on every generation. |
 | `vba/tests.rs` | Codcel | A test for each cell whose formula is just the call. It checks the Rust against the value Excel saved. Replaced on every generation. |
+
+## Conversion to Rust
+
+Converting VBA is part of the **Codcel Rust Calculation Library** in a paid run, at the credits it already costs. In the desktop app it shows as *Codcel Rust Calculation Library (with VBA)*; when you are not logged on it is *(without VBA)*, and the run writes a stub for every function (warning [T36](./error-codes.md#t36-vba-conversion-needs-credits)).
+
+Codcel converts functions written in the VBA a cell function uses:
+
+- **Types and values:** `Variant`, `Integer`, `Long`, `Byte`, `Single`, `Double`, `Currency`, `Date`, `String`, `Boolean`; arrays (fixed, dynamic, any lower bound, several dimensions); VBA's own overflow, conversion and rounding rules.
+- **Statements:** `Dim`, `Const`, `Static`, module-level variables, `If`, `Select Case`, `For`, `For Each`, `Do`/`Loop`, `While`, `With`, `Exit`, `ReDim [Preserve]`, `Erase`, `On Error GoTo`/`Resume`/`Resume Next`, `GoTo`, `GoSub`/`Return`.
+- **Procedures:** `ByRef`/`ByVal`, `Optional` with defaults and `IsMissing`, `ParamArray`, calls to other procedures in any module, recursion.
+- **Built-ins:** about 80 VBA functions (`Left`, `Mid`, `InStr`, `Format`, `DateSerial`, `Round`, `Val`, `Split`, `Now`, `Rnd` and more), and `WorksheetFunction.X` / `Application.X` for 378 of Excel's worksheet functions.
+- **Ranges:** a range argument keeps its place on the sheet: `.Value`, `.Cells`, `.Count`, `.Rows`, `.Columns`, `.Row`, `.Column`, `.Offset` and `.Address` work on the cells passed.
+
+A function is left as a stub, with the reason in the stub and in warning [T31](./error-codes.md#t31-a-vba-function-was-not-converted), when it uses something that can't run in generated code (`CreateObject`, `Declare`, file I/O, writing to cells, `ActiveSheet`, `Evaluate`, `MsgBox`, …) or that Codcel does not convert yet (class modules, `Collection` and `Scripting.Dictionary`, user-defined `Type`s, `DateAdd`/`DateDiff`, …).
+
+A function that keeps values in module-level or `Static` variables keeps them for the life of the program, as Excel keeps them for the session; its results can depend on the order cells are calculated in (warning [T37](./error-codes.md#t37-a-converted-vba-function-keeps-values-between-calls)).
+
+**Settings.** `--vba-conversion stub` (desktop: untick *Convert VBA functions to Rust*) writes a stub for every function even in a paid run.
+
+**Your own Rust wins.** If you have written a function's Rust in `vba_manual.rs` (its stub body replaced), Codcel keeps calling yours; the converted version is still written to `vba/converted.rs` for reference.
+
+## Stubs
 
 Each stub in `vba_manual.rs` looks like this:
 
@@ -87,7 +111,9 @@ If the formulas now call a VBA function your file does not have yet, Codcel writ
 
 | Code | When |
 |---|---|
-| [T31](./error-codes.md#t31-a-formula-calls-a-vba-function) | A formula calls a VBA function. Its Rust is in `vba_manual.rs`. |
+| [T31](./error-codes.md#t31-a-vba-function-was-not-converted) | A formula calls a VBA function that was not converted, and why. Its Rust is in `vba_manual.rs`. |
+| [T36](./error-codes.md#t36-vba-conversion-needs-credits) | A free (Non-Commercial) run wrote every VBA function as a stub: converting needs credits. |
+| [T37](./error-codes.md#t37-a-converted-vba-function-keeps-values-between-calls) | A converted function keeps values between calls, so its results can depend on calculation order. |
 | [T32](./error-codes.md#t32-vba-procedure-cannot-be-called-from-a-cell) | A formula calls a VBA procedure that a cell cannot call, or a name two modules define. |
 | [T33](./error-codes.md#t33-vba-that-codcel-does-not-run) | The workbook has macros or event procedures, which Codcel does not run. |
 | [L36](./error-codes.md#l36-vba-project-could-not-be-read) | The workbook's VBA project could not be read. |

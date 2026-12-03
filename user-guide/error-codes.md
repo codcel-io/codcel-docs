@@ -78,13 +78,13 @@ These codes appear when generating code for a specific output target:
 
 ---
 
-### T31 - A formula calls a VBA function
+### T31 - A VBA function was not converted
 
 **Type:** Warning
 
-**Message:** The formulas call the VBA function {module}.{function}: its Rust is `{rust_name}` in src/vba_manual.rs
+**Message:** The VBA function {module}.{function} was not converted to Rust ({reason}): its Rust is `{rust_name}` in src/vba_manual.rs
 
-**Fix:** Write the function's Rust in `src/vba_manual.rs`, where Codcel left a stub with the original VBA. Until then, the cells that call it return an error. `cargo test vba` checks your Rust against Excel's saved results. See [VBA Functions](./vba-functions.md).
+**Fix:** Write the function's Rust in `src/vba_manual.rs`, where Codcel left a stub with the original VBA and the reason. Or change the VBA so it no longer uses what the reason names. Until then, the cells that call it return an error. `cargo test vba` checks your Rust against Excel's saved results. See [VBA Functions](./vba-functions.md).
 
 ---
 
@@ -149,6 +149,26 @@ These codes appear when generating code for a specific output target:
 **Message:** The combined output {name} must point to an output field.
 
 **Fix:** Ensure the combined output references a valid cell annotated with `*O*`.
+
+---
+
+### T36 - VBA conversion needs credits
+
+**Type:** Warning
+
+**Message:** The formulas call {n} VBA function(s), written as stubs in src/vba_manual.rs: {functions}
+
+**Fix:** Converting VBA to Rust is part of the Codcel Rust Calculation Library in a paid run. Generate with credits (log on in the desktop app, or give the CLI a token) to have Codcel convert them, or write each stub's Rust yourself. See [VBA Functions](./vba-functions.md).
+
+---
+
+### T37 - A converted VBA function keeps values between calls
+
+**Type:** Warning
+
+**Message:** The VBA function {module}.{function} keeps values between calls (module-level or Static variables)
+
+**Fix:** Usually nothing: the values are kept for the life of the program, as Excel keeps them for the session, and a cache that is filled once and then only read gives Excel's results. If a result depends on which cell was calculated first, compute it from the function's arguments instead.
 
 ---
 
