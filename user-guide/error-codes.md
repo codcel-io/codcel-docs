@@ -172,6 +172,16 @@ These codes appear when generating code for a specific output target:
 
 ---
 
+### T38 - A converted VBA function reaches a DLL function
+
+**Type:** Warning
+
+**Message:** The VBA function {module}.{function} was converted, but reaches a Declare'd (DLL) function: {function} (a Declare'd function from {library}) (in {procedure}) at L{line}
+
+**Fix:** Usually nothing, when only some inputs reach that call (VBA-JSON's `ConvertToJson` reaches the Windows time-zone API only for a Date). Generated code can't call Windows API or other DLL functions, so the call raises VBA error 453 where it is reached; the procedure's `On Error` handling runs as in VBA, and a cell that reaches it returns `#VALUE!`. If your cells need that path, write the function's Rust in `src/vba_manual.rs`; a function there that doesn't return `not_converted(` is used instead of the converted one. See [VBA Functions](./vba-functions.md).
+
+---
+
 ## Common Loader Codes (L)
 
 ### L36 - VBA project could not be read

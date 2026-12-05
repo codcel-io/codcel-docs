@@ -43,6 +43,8 @@ Codcel converts functions written in the VBA a cell function uses:
 
 A function is left as a stub, with the reason in the stub and in warning [T31](./error-codes.md#t31-a-vba-function-was-not-converted), when it uses something that can't run in generated code (`CreateObject`, `Declare`, file I/O, writing to cells, `ActiveSheet`, `Evaluate`, `MsgBox`, …) or that Codcel does not convert yet (class modules, `CreateObject` of objects other than `Scripting.Dictionary`, arrays of fixed-length strings, …).
 
+A `Declare`'d (Windows API or other DLL) function can't be called from generated code. A function that calls one itself is left as a stub. When the call is in a procedure the function calls, the function is converted and the call raises VBA error 453 where it is reached, so the VBA's own `On Error` handling runs as it would if the DLL call failed (warning [T38](./error-codes.md#t38-a-converted-vba-function-reaches-a-dll-function)). VBA-JSON's `ConvertToJson` converts this way: only a Date reaches the Windows time-zone API.
+
 A function that keeps values in module-level or `Static` variables keeps them for the life of the program, as Excel keeps them for the session; its results can depend on the order cells are calculated in (warning [T37](./error-codes.md#t37-a-converted-vba-function-keeps-values-between-calls)).
 
 **Settings.** `--vba-conversion stub` (desktop: untick *Convert VBA functions to Rust*) writes a stub for every function even in a paid run.
@@ -115,6 +117,7 @@ If the formulas now call a VBA function your file does not have yet, Codcel writ
 | [T31](./error-codes.md#t31-a-vba-function-was-not-converted) | A formula calls a VBA function that was not converted, and why. Its Rust is in `vba_manual.rs`. |
 | [T36](./error-codes.md#t36-vba-conversion-needs-credits) | A free (Non-Commercial) run wrote every VBA function as a stub: converting needs credits. |
 | [T37](./error-codes.md#t37-a-converted-vba-function-keeps-values-between-calls) | A converted function keeps values between calls, so its results can depend on calculation order. |
+| [T38](./error-codes.md#t38-a-converted-vba-function-reaches-a-dll-function) | A converted function reaches a `Declare`'d (DLL) function through a procedure it calls; that call raises VBA error 453 if reached. |
 | [T32](./error-codes.md#t32-vba-procedure-cannot-be-called-from-a-cell) | A formula calls a VBA procedure that a cell cannot call, or a name two modules define. |
 | [T33](./error-codes.md#t33-vba-that-codcel-does-not-run) | The workbook has macros or event procedures, which Codcel does not run. |
 | [L36](./error-codes.md#l36-vba-project-could-not-be-read) | The workbook's VBA project could not be read. |
