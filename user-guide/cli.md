@@ -475,7 +475,7 @@ See [Inputs & Outputs](./inputs-outputs.md) for the file format and the full wor
 
 ### Engine Versions
 
-Generated projects resolve the four Codcel engines from **crates.io**, pinned to an exact version
+Generated projects resolve the five Codcel engines from **crates.io**, pinned to an exact version
 so a generated calculation keeps producing identical numbers — `cargo update` cannot move an
 engine underneath it:
 
@@ -493,6 +493,7 @@ choose versions yourself:
 | `--table-engine-version <REQ>` | crates.io version requirement for codcel-table-engine |
 | `--parquet-engine-version <REQ>` | crates.io version requirement for codcel-parquet-engine |
 | `--postgresql-engine-version <REQ>` | crates.io version requirement for codcel-postgresql-engine |
+| `--vba-engine-version <REQ>` | crates.io version requirement for codcel-vba-engine, the runtime of converted VBA functions |
 
 The version string is passed through verbatim, so any Cargo requirement syntax works.
 
