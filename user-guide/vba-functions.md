@@ -52,6 +52,20 @@ A function that keeps values in module-level or `Static` variables keeps them fo
 
 **Your own Rust wins.** If you have written a function's Rust in `vba_manual.rs` (its stub body replaced), Codcel keeps calling yours; the converted version is still written to `vba/converted.rs` for reference.
 
+### Numbers and dates in text
+
+VBA functions such as `CStr`, `CDbl`, `CDate` and `Format` depend on the regional settings of the PC. In converted VBA:
+
+- **Text is read with the locale the project was generated with**, whoever runs the calculation. In a project generated with `--locale de-DE`, `CDbl("1,5")` is always 1.5.
+- **Text a function returns follows the caller's locale**, as described in [Runtime Formatting](./runtime-formatting.md). `Format(1234.5, "#,##0.00")` gives `1.234,50` to a German caller and `1,234.50` to a British one.
+
+Generate the project with the locale of the workbook (`--locale en-GB`, `--locale de-DE`). Without it, text is read with English (United States) rules.
+
+Two cases to know about:
+
+- If a function changes the separators itself, for example `Replace(CStr(x), ",", ".")`, its text is returned as the VBA made it.
+- If one cell's text result is read as a number or date by the VBA of another cell, it can be misread when the caller's locale is not the workbook's. Pass the number or date itself between cells, and turn it into text last.
+
 ## Stubs
 
 Each stub in `vba_manual.rs` looks like this:

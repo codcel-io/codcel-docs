@@ -204,24 +204,30 @@ let result = try calculator.calculateWithLanguage(input: input, language: "de")
 
 ## Supported Languages
 
-The following language codes are recognised for automatic locale detection. When a language tag includes a region (e.g. `fr-FR`), the primary language is extracted.
+A language tag has a language and usually a country, such as `fr-FR` or `es-MX`. Include the country: `es` alone means Spain, and `pt` alone means Brazil.
 
-| Languages | Decimal | Thousands | Currency |
-|-----------|---------|-----------|----------|
-| `en` | `.` | `,` | `$` |
-| `de`, `it`, `es`, `nl`, `ro`, `hr`, `sl`, `el`, `tr` | `,` | `.` | `€` |
-| `fr`, `pl`, `cs`, `sv`, `fi`, `hu`, `sk`, `et`, `lv`, `lt` | `,` | ` ` (space) | `€` |
-| `pt` | `,` | `.` | `R$` |
-| `ja`, `zh`, `ko` | `.` | `,` | `¥` |
-| `ru`, `uk`, `be`, `kk`, `ky` | `,` | ` ` (space) | `₽` |
-| `ar`, `fa`, `ur` | `.` | `,` | `﷼` |
-| `hi`, `bn`, `ta`, `te`, `mr`, `gu`, `kn`, `ml` | `.` | `,` | `₹` |
-| `th` | `.` | `,` | `฿` |
-| `vi` | `,` | `.` | `₫` |
-| `he`, `iw` | `.` | `,` | `₪` |
-| `da`, `nb`, `nn`, `no`, `is` | `,` | `.` | `kr` |
+- **The country decides the separators and the currency symbol.** `en-DE` writes numbers as Germany does: `1.234,56` and `€`. Where a country has two conventions, the language decides (`en-MO` and `pt-MO`).
+- **The language decides month and day names.** The date pattern comes from the language and country together, such as `15/01/2024` for `en-GB` and `1/15/2024` for `en-US`.
+- **If Codcel has no data for a language**, it uses the names of the country's main language. If it knows neither, it keeps the settings the project was generated with, and English names.
 
-Unrecognised language codes fall back to the default formatting from code generation.
+Examples:
+
+| Tag | Decimal | Thousands | Currency |
+|-----|---------|-----------|----------|
+| `en-US` | `.` | `,` | `$` |
+| `en-GB` | `.` | `,` | `£` |
+| `de-DE` | `,` | `.` | `€` |
+| `de-CH` | `.` | `'` | `CHF` |
+| `fr-FR` | `,` | ` ` (space) | `€` |
+| `pt-BR` | `,` | `.` | `R$` |
+| `es-MX` | `.` | `,` | `$` |
+| `es-PE` | `.` | `,` | `S/` |
+| `sr-RS` | `,` | `.` | `RSD` |
+| `ja-JP` | `.` | `,` | `¥` |
+
+When you generate a project with a `--locale` that Codcel has no complete data for, it shows warning [T39](./error-codes.md#t39-the-locale-is-not-fully-supported) with the settings it uses instead. There is no warning when a caller asks for such a locale at run time.
+
+Most of this data comes from Unicode CLDR, not from Excel. Windows uses different settings for some countries, and users can change theirs. If your results must match a particular Excel, compare them with it, and set the separators and currency symbol yourself where they differ.
 
 ---
 

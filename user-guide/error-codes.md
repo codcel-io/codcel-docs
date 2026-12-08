@@ -182,6 +182,16 @@ These codes appear when generating code for a specific output target:
 
 ---
 
+### T39 - The locale is not fully supported
+
+**Type:** Warning
+
+**Message:** The locale '{locale}' is not fully supported
+
+**Fix:** The warning lists the names, date pattern, separators and currency symbol that will be used instead. Compare them with Excel. If they are wrong, check the spelling of `--locale` or choose a closer one (`en-GB` instead of `en-DE` for day-first dates), and set `--decimal-separator`, `--thousands-separator` and `--currency-symbol` for the rest. See [Runtime Formatting](./runtime-formatting.md#supported-languages).
+
+---
+
 ## Common Loader Codes (L)
 
 ### L36 - VBA project could not be read
