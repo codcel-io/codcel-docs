@@ -93,10 +93,8 @@ A function that uses one of these [is not converted](./when-not-converted.md):
 
 ### Newer Excel functions
 
-!!! warning "XLookup, TextJoin, Filter and others"
-    Members that are not in the list above, such as `XLookup`, `TextJoin`, `Concat`, `MaxIfs`, `Filter`, `Sort` and `Unique`, are not supported from VBA.
+Members that are not in the list above, such as `XLookup`, `TextJoin`, `Concat`, `MaxIfs`, `Filter`, `Sort` and `Unique`, are not converted from VBA. Codcel reports them in [T31](../error-codes.md#t31-a-vba-function-was-not-converted): `WorksheetFunction.XLookup (Codcel can't call this function from VBA) at L6`.
 
-    - **`WorksheetFunction.XLookup(…)` converts without a warning**, but raises error 438 when it runs. The cell shows `#VALUE!` unless the VBA handles the error.
-    - **`Application.XLookup(…)`** is not converted, and Codcel reports it in [T31](../error-codes.md#t31-a-vba-function-was-not-converted).
+Codcel supports these functions [in formulas](../alphabetical-functions.md). Use them in a cell and pass the result to your VBA function, or use `Match` and `Index` in the VBA.
 
-    Codcel supports these functions [in formulas](../alphabetical-functions.md). Use them in a cell and pass the result to your VBA function, or use `Match` and `Index` in the VBA.
+`WorksheetFunction.Mod` doesn't exist in Excel either. It converts, and raises error 438 as it does there; use VBA's `Mod` operator.

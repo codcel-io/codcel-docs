@@ -81,7 +81,7 @@ The Rust calls the engine for each operation because VBA's rules differ from Rus
 ## Convert your workbook
 
 1. **Save the workbook with its VBA**, as `.xlsm`, `.xlsb` or `.xls`. Saving as `.xlsx` removes the VBA. Let Excel calculate it first, because the tests use the saved results.
-2. **Put `Option Explicit` at the top of each module.** Without it, Codcel can't tell [a name it doesn't know](./vba/not-supported.md#names-codcel-doesnt-know) from a new variable.
+2. **Put `Option Explicit` at the top of each module.** Without it, a misspelt name is [a new, empty variable](./vba/not-supported.md#names-codcel-doesnt-know), as in VBA.
 3. **Generate with credits**: log on in the desktop app, or [sign in with the CLI](./cli.md#authentication-and-licensing).
 4. **Read the warnings.** [T31](./error-codes.md#t31-a-vba-function-was-not-converted) names each function that was not converted, with the reason and the line.
 5. **Run the tests** in the generated calculation library:

@@ -26,7 +26,7 @@ These need Excel, Windows, files or a user. Generated code has none of them.
 | `r.ClearContents`, formatting, colours | `the property or method ClearContents` | Remove it from the function |
 | `ActiveCell`, `Selection` | `ActiveCell` | Pass the cell as an argument, or use `Application.Caller` |
 | `Evaluate("…")`, `Application.Evaluate` | `Evaluate` | Call the function through `WorksheetFunction`, or write it in VBA |
-| `[A1]` | `the name A1 (not declared)` | `Range("A1")`. See the [warning below](#names-codcel-doesnt-know) |
+| `[A1]` | `[A1] (Evaluate shorthand)` | `Range("A1")` |
 | `CreateObject`, `GetObject`, except `Scripting.Dictionary` | `CreateObject (VBScript.RegExp)` | For regular expressions, use `Like`, or Excel's `REGEXTEST` in a cell |
 | Windows API and other `Declare`d functions | `GetTickCount (a Declare'd function from kernel32)` | Remove the call. In a procedure the function calls, it [converts and raises error 453](./when-not-converted.md#dll-functions) |
 | Files: `Open`, `Print #`, `Line Input #`, `Close`, `Dir`, `FreeFile`, `Kill`, `FileLen` | `the 'Open' statement (file input/output)` | Put the data in a sheet or [table](../tables.md) |
@@ -84,7 +84,7 @@ The [100 supported functions](./functions.md) are the complete list. These are t
 
 ### Worksheet functions
 
-`WorksheetFunction` has nine members Codcel can't calculate, and newer Excel functions such as `XLookup` need care. See [Worksheet Functions in VBA](./worksheet-functions.md#not-supported).
+`WorksheetFunction` has nine members Codcel can't calculate, and newer Excel functions such as `XLookup` can't be called from VBA. See [Worksheet Functions in VBA](./worksheet-functions.md#not-supported).
 
 ### Ranges, sheets and the workbook
 
@@ -109,13 +109,14 @@ The [100 supported functions](./functions.md) are the complete list. These are t
 
 ## Names Codcel doesn't know
 
-!!! warning "Use Option Explicit in every module"
-    In a module **without** `Option Explicit`, VBA treats an unknown name as a new, empty variable. Codcel does too, and that includes names that VBA knows but Codcel doesn't. The function converts **without a warning** and uses an empty value.
+Codcel doesn't convert a function that uses a name VBA or Excel defines and Codcel doesn't support. This works with or without `Option Explicit`. The reason reported is, for example, `the name vbYes (VBA's or Excel's own, not converted) at L12`.
 
-This affects:
+| Name | What to do instead |
+|---|---|
+| A built-in constant that is not in [the list](./language.md#constants), such as `vbYes` or `xlCalculationManual` | Declare it: `Const vbYes = 6` |
+| `TextCompare`, `BinaryCompare` | `vbTextCompare`, `vbBinaryCompare` |
+| `Err` on its own: `If Err <> 0 Then` | `If Err.Number <> 0 Then` |
+| `CurDir`, `Erl`, `ActiveWindow` and the like | Remove it, or make the value an input |
 
-- built-in constants that are not in [the list](./language.md#constants), such as `vbYes`, `vbUpperCase` and `xlCalculationManual`;
-- built-in functions called without brackets, such as `CurDir`, and `Erl`;
-- the bracket shorthand `[A1]`, and sheet code names such as `Sheet1`.
-
-With `Option Explicit`, Codcel doesn't convert the function and tells you the name: `the name vbYes (not declared) at L12`. Add `Option Explicit`, then either declare the constant (`Const vbYes = 6`) or use one of the replacements above.
+!!! tip "Use Option Explicit in every module"
+    In a module **without** `Option Explicit`, VBA treats any other unknown name as a new, empty variable, and Codcel does the same. A misspelt variable, or a constant from another library, then converts without a warning. With `Option Explicit`, Codcel doesn't convert the function and reports the name: `the name Totl (not declared) at L12`.
