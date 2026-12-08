@@ -21,6 +21,7 @@ The core engine. Always generated and required by all other targets.
 - **Build system:** Cargo
 - **Build:** `cargo build --release`
 - **Test:** `cargo test`
+- **VBA:** the [VBA functions](../vba-functions.md) your formulas call, converted to Rust. Every other calculation library gets them through this one
 
 ---
 

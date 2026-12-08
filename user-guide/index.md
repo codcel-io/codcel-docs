@@ -1,5 +1,5 @@
 ---
-description: "Official Codcel documentation: convert Excel spreadsheets into production-ready Rust, Python, Java, C#, Go, Swift and Kotlin code, APIs and apps."
+description: "Official Codcel documentation: convert Excel spreadsheets and their VBA functions into production-ready Rust, Python, Java, C#, Go, Swift and Kotlin code, APIs and apps."
 ---
 
 <!--
@@ -14,10 +14,16 @@ See LICENSE in the project root.
 
 Welcome to the official documentation for **Codcel** -- a platform that transforms Excel spreadsheets into **real, production-ready software**.
 
+!!! tip "New in 0.2.0: VBA to Rust"
+    Codcel now converts the **VBA functions your formulas call** into Rust, and tests them against the results Excel saved. They work in every target language, with no Excel at run time.
+
+    **[See how VBA conversion works](./vba-functions.md)**, or check [what is supported](./vba/language.md) and [what is not](./vba/not-supported.md).
+
 Codcel reads your annotated Excel workbooks and generates:
 
 - **Source code** in languages such as **Rust, Python, Java, C#, Go, Swift, Kotlin, JavaScript/TypeScript**, and more
 - **Calculation engines** (Codcel Calculation Engine -- open source Rust, MIT OR Apache-2.0)
+- **Your VBA functions, converted to Rust** (Codcel VBA Engine -- open source Rust, MIT OR Apache-2.0)
 - **Table engines** with CRUD functionality and high-performance columnar storage (Codcel Table Engine -- open source Rust, MIT OR Apache-2.0)
 - **REST APIs**, **UI components**, and **MCP servers**
 - Fully-structured, human-readable code your team owns
@@ -43,7 +49,7 @@ The desktop app runs entirely locally and is used to import spreadsheets, annota
 
 ## Open-Source Projects
 
-Codcel provides several open-source components written in Rust. The four engine crates are
+Codcel provides several open-source components written in Rust. The five engine crates are
 licensed **MIT OR Apache-2.0** -- there are no field-of-use restrictions and no commercial
 carve-outs -- and are published on crates.io, so generated projects build without needing access
 to a git repository.
@@ -51,6 +57,10 @@ to a git repository.
 - **[Codcel Calculation Engine](https://github.com/codcel-io/codcel-calculation-engine)**
   ([crates.io](https://crates.io/crates/codcel-calculation-engine))
   Excel-compatible formula engine supporting hundreds of functions.
+
+- **[Codcel VBA Engine](https://github.com/codcel-io/codcel-vba-engine)**
+  ([crates.io](https://crates.io/crates/codcel-vba-engine))
+  VBA's own rules for numbers, text, dates, arrays and errors, used by [converted VBA functions](./vba-functions.md).
 
 - **[Codcel Table Engine](https://github.com/codcel-io/codcel-table-engine)**
   ([crates.io](https://crates.io/crates/codcel-table-engine))
@@ -75,6 +85,7 @@ This documentation covers:
 
 - How to use the Codcel desktop app and CLI
 - How Codcel interprets Excel spreadsheets, annotations, and settings
+- How Codcel converts VBA functions to Rust, and everything it does and doesn't support
 - What output targets are available — calculation libraries, REST servers, web clients, fullstack UI, and integrations (OpenAPI, CLI, MCP, JNI, FFI)
 - How tables, CRUD operations, and named ranges work
 - Excel concepts like dynamic arrays, functional programming, and circular references
@@ -101,6 +112,16 @@ Use this index as a guide to every major topic.
 - [Runtime Formatting](./runtime-formatting.md)
 - [Command Line Interface](./cli.md)
 - [Testing and Validation](./testing.md)
+
+### VBA to Rust
+- [Overview](./vba-functions.md)
+- [Language Support](./vba/language.md)
+- [Built-in Functions](./vba/functions.md)
+- [Worksheet Functions in VBA](./vba/worksheet-functions.md)
+- [Ranges and Objects](./vba/objects.md)
+- [What Is Not Supported](./vba/not-supported.md)
+- [When a Function Can't Be Converted](./vba/when-not-converted.md)
+- [Differences and Accuracy](./vba/differences.md)
 
 ### Output Targets
 - [Output Targets Overview](./output-targets.md)

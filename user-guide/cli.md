@@ -351,7 +351,7 @@ the defaults. Relative paths in the file are resolved against the file's directo
 
 The `[cli]` section accepts `output`, `table_path`, `table_type`, `targets` (a list such as
 `["python", "java-server"]` or `["all"]`; when present it replaces `[settings]`), `language`,
-`large_array_threshold`, `max_test_array_elements`, `csv_files`, `parquet_files`, `discover_data`, `io_config` and the four
+`large_array_threshold`, `max_test_array_elements`, `csv_files`, `parquet_files`, `discover_data`, `io_config` and the five
 `*_engine_version` keys.
 
 When the file comes from the desktop app, output defaults to the project's `code/` and `tables/`
@@ -397,6 +397,7 @@ United States spans six zones under `en-US`, and Spain and the Canaries share `e
 |--------|-------|---------|-------------|
 | `--use-excel-rounding[=BOOL]` | `-u` | `true` | Round results to Excel's 15-digit precision |
 | `--strict-type-conversion[=BOOL]` | `-s` | `true` | Strict type conversion |
+| `--vba-conversion <MODE>` | | `convert` | `convert` turns the [VBA functions](./vba-functions.md) the formulas call into Rust (needs credits); `stub` writes each one as a stub to fill in |
 | `--enable-iterative-calculation[=BOOL]` | | `false` | Resolve circular references by iteration |
 | `--maximum-iterations <N>` | | `100` | Maximum iterations for convergence |
 | `--maximum-change <X>` | | `0.001` | Convergence threshold |
@@ -770,6 +771,7 @@ The `[formatting]` settings of a project file correspond to these options:
 | `--currency-symbol` | `formatting.currency_symbol` |
 | `--thousands-separator` | `formatting.thousands_separator` |
 | `--strict-type-conversion` | `formatting.strict_type_conversion` |
+| `--vba-conversion` | `formatting.vba_conversion` |
 | `--csv-has-header` | `formatting.csv_has_header` |
 | `--csv-delimiter` | `formatting.csv_delimiter` |
 | `--use-excel-rounding` | `formatting.use_excel_rounding` |

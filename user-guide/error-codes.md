@@ -84,7 +84,7 @@ These codes appear when generating code for a specific output target:
 
 **Message:** The VBA function {module}.{function} was not converted to Rust ({reason}): its Rust is `{rust_name}` in src/vba_manual.rs
 
-**Fix:** Write the function's Rust in `src/vba_manual.rs`, where Codcel left a stub with the original VBA and the reason. Or change the VBA so it no longer uses what the reason names. Until then, the cells that call it return an error. `cargo test vba` checks your Rust against Excel's saved results. See [VBA Functions](./vba-functions.md).
+**Fix:** Write the function's Rust in `src/vba_manual.rs`, where Codcel left a stub with the original VBA and the reason. Or change the VBA so it no longer uses what the reason names. Until then, the cells that call it return an error. `cargo test vba` checks your Rust against Excel's saved results. See [What Is Not Supported](./vba/not-supported.md) for replacements, and [When a Function Can't Be Converted](./vba/when-not-converted.md) for writing it yourself.
 
 ---
 
@@ -94,7 +94,7 @@ These codes appear when generating code for a specific output target:
 
 **Message:** The formula at {sheet}!{cell} calls the VBA procedure {module}.{name}, which a cell cannot call: {reason}. Or: the VBA function '{name}' is defined in more than one module.
 
-**Fix:** Make the procedure a `Public Function` in a standard module. If two modules define the same name, write the module in the formula, e.g. `=Pricing.Rate(A1)`.
+**Fix:** Make the procedure a `Public Function` in a standard module. If two modules define the same name, write the module in the formula, e.g. `=Pricing.Rate(A1)`. See [What a cell can call](./vba-functions.md#what-a-cell-can-call).
 
 ---
 
@@ -104,7 +104,7 @@ These codes appear when generating code for a specific output target:
 
 **Message:** The workbook has VBA macros that Codcel does not run: {procedures}
 
-**Fix:** The generated code works from the values the workbook was saved with. If a macro or event procedure changes cells that the outputs depend on, move that logic into formulas or make those cells inputs.
+**Fix:** The generated code works from the values the workbook was saved with. If a macro or event procedure changes cells that the outputs depend on, move that logic into formulas or make those cells inputs. See [VBA that does not compute a cell](./vba-functions.md#vba-that-does-not-compute-a-cell).
 
 ---
 
@@ -158,7 +158,7 @@ These codes appear when generating code for a specific output target:
 
 **Message:** The formulas call {n} VBA function(s), written as stubs in src/vba_manual.rs: {functions}
 
-**Fix:** Converting VBA to Rust is part of the Codcel Rust Calculation Library in a paid run. Generate with credits (log on in the desktop app, or give the CLI a token) to have Codcel convert them, or write each stub's Rust yourself. See [VBA Functions](./vba-functions.md).
+**Fix:** Converting VBA to Rust is part of the Codcel Rust Calculation Library in a paid run. Generate with credits (log on in the desktop app, or give the CLI a token) to have Codcel convert them, or write each stub's Rust yourself. See [VBA to Rust](./vba-functions.md#conversion-to-rust).
 
 ---
 
@@ -168,7 +168,7 @@ These codes appear when generating code for a specific output target:
 
 **Message:** The VBA function {module}.{function} keeps values between calls (module-level or Static variables)
 
-**Fix:** Usually nothing: the values are kept for the life of the program, as Excel keeps them for the session, and a cache that is filled once and then only read gives Excel's results. If a result depends on which cell was calculated first, compute it from the function's arguments instead.
+**Fix:** Usually nothing: the values are kept for the life of the program, as Excel keeps them for the session, and a cache that is filled once and then only read gives Excel's results. If a result depends on which cell was calculated first, compute it from the function's arguments instead. See [Values kept between calls](./vba/differences.md#values-kept-between-calls).
 
 ---
 
@@ -178,7 +178,7 @@ These codes appear when generating code for a specific output target:
 
 **Message:** The VBA function {module}.{function} was converted, but reaches a Declare'd (DLL) function: {function} (a Declare'd function from {library}) (in {procedure}) at L{line}
 
-**Fix:** Usually nothing, when only some inputs reach that call (VBA-JSON's `ConvertToJson` reaches the Windows time-zone API only for a Date). Generated code can't call Windows API or other DLL functions, so the call raises VBA error 453 where it is reached; the procedure's `On Error` handling runs as in VBA, and a cell that reaches it returns `#VALUE!`. If your cells need that path, write the function's Rust in `src/vba_manual.rs`; a function there that doesn't return `not_converted(` is used instead of the converted one. See [VBA Functions](./vba-functions.md).
+**Fix:** Usually nothing, when only some inputs reach that call (VBA-JSON's `ConvertToJson` reaches the Windows time-zone API only for a Date). Generated code can't call Windows API or other DLL functions, so the call raises VBA error 453 where it is reached; the procedure's `On Error` handling runs as in VBA, and a cell that reaches it returns `#VALUE!`. If your cells need that path, write the function's Rust in `src/vba_manual.rs`; a function there that doesn't return `not_converted(` is used instead of the converted one. See [DLL functions](./vba/when-not-converted.md#dll-functions).
 
 ---
 

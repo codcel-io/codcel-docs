@@ -8,7 +8,7 @@ See LICENSE in the project root.
 
 # Preparing Excel Files for Use with Codcel
 
-To ensure smooth code generation, follow these guidelines when preparing your `.xlsx` files.
+To ensure smooth code generation, follow these guidelines when preparing your `.xlsx` or `.xlsm` files.
 
 ---
 
@@ -17,6 +17,7 @@ To ensure smooth code generation, follow these guidelines when preparing your `.
 - Named sheets (no duplicates)
 - Standard Excel formatting
 - UTF-8 compatible characters
+- VBA functions that formulas call, if you have any: Codcel [converts them to Rust](./vba-functions.md). Put `Option Explicit` at the top of each module
 
 ---
 
@@ -51,6 +52,9 @@ In Excel:
 File > Save As > .xlsx (choose a new filename)
 ```
 This rewrites the internal structure and strips unused junk.
+
+!!! warning "Workbooks with VBA functions"
+    Saving as `.xlsx` removes the VBA. If your formulas call VBA functions, save as `.xlsm` instead.
 
 ### 3. Remove Comments and Drawings
 - In Excel: `Review > Delete All Comments`

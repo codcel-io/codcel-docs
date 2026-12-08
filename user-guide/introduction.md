@@ -29,6 +29,7 @@ Codcel bridges the gap between business logic -- often captured in Excel -- and 
 From a single annotated Excel workbook, Codcel can generate:
 
 - **Calculation engines** -- the core logic from your spreadsheet, converted into performant code
+- **VBA functions in Rust** -- the VBA functions your formulas call, [converted automatically](./vba-functions.md) and tested against Excel's results
 - **REST APIs** -- ready-to-deploy web services that expose your calculations as endpoints
 - **Table engines** -- high-performance columnar storage with CRUD functionality
 - **UI components** -- user interfaces for interacting with your calculations
@@ -51,6 +52,7 @@ Codcel eliminates these risks by automating the conversion process with consiste
 ## Key Benefits
 
 - **Accuracy** -- automated conversion preserves the exact logic of your Excel formulas
+- **VBA included** -- the VBA functions your formulas call are converted too, and Codcel reports any it can't convert
 - **Speed** -- generate production code in minutes, not weeks
 - **Consistency** -- every conversion follows the same process, reducing human error
 - **Scalability** -- handle large Excel files with hundreds of formulas efficiently

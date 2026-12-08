@@ -35,7 +35,7 @@ Before importing, ensure your Excel file follows the [Excel Guidelines](./codcel
 - Remove external links, comments, and embedded objects
 - Delete unnecessary hidden sheets
 - Ensure sheet names are unique
-- Save as `.xlsx` for best compatibility
+- Save as `.xlsx` for best compatibility, or as `.xlsm` if your formulas call [VBA functions](./vba-functions.md)
 - Annotate your inputs and outputs using [Codcel annotation syntax](./annotations.md)
 
 Codcel reads your spreadsheet's formulas, cell references, and named ranges to understand the calculation logic. The cleaner your file, the better the generated code.

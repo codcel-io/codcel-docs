@@ -92,6 +92,15 @@ nav:
       - CI/CD Pipelines: ci-cd.md
       - API Tokens: api-tokens.md
       - Testing: testing.md
+  - VBA to Rust:
+      - Overview: vba-functions.md
+      - Language Support: vba/language.md
+      - Built-in Functions: vba/functions.md
+      - Worksheet Functions in VBA: vba/worksheet-functions.md
+      - Ranges and Objects: vba/objects.md
+      - What Is Not Supported: vba/not-supported.md
+      - When a Function Can't Be Converted: vba/when-not-converted.md
+      - Differences and Accuracy: vba/differences.md
   - Output Targets:
       - Overview: output-targets.md
       - Calculation Libraries: output-targets/calculation-libraries.md
@@ -110,7 +119,6 @@ nav:
       - Dynamic Arrays: dynamic-arrays.md
       - Functional Programming: functional-programming.md
       - Circular References: circular-references.md
-      - VBA Functions: vba-functions.md
   - Function Reference:
       - Alphabetical List: alphabetical-functions.md
       - Mathematical Functions: mathematical-functions.md

@@ -37,3 +37,4 @@ What do I need to know:
 - [FORECAST.ETS Precision](./differences/forecast-ets.md)
 - [LAMBDA Support](./differences/lambda-support.md)
 - [Known Function Differences](./differences/known-function-differences.md)
+- [VBA Differences and Accuracy](./vba/differences.md)

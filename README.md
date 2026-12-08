@@ -24,6 +24,7 @@ This repository contains the official documentation for Codcel, a platform that 
 The user guide covers everything from getting started to architecture:
 
 - **Getting Started** — introduction, desktop app, Excel-to-code workflow, annotations, settings, CLI, testing
+- **VBA to Rust** — converting the workbook's VBA functions: supported language, all 100 built-in functions, worksheet functions, objects, and what happens when something can't be converted
 - **Output Targets** — calculation libraries, REST servers, web clients, fullstack UI, integrations (OpenAPI, CLI, MCP, JNI, FFI)
 - **Tables & Data** — tables, CRUD operations, named ranges
 - **Excel Concepts** — dynamic arrays, functional programming, circular references
@@ -40,6 +41,7 @@ Codcel's core engines are open source. The generated projects you get from Codce
 | Engine | Description |
 |---|---|
 | [Codcel Calculation Engine](https://github.com/codcel-io/codcel-calculation-engine) | 497 Excel-compatible functions implemented in pure Rust |
+| [Codcel VBA Engine](https://github.com/codcel-io/codcel-vba-engine) | VBA's rules for numbers, text, dates, arrays and errors, for VBA functions converted to Rust |
 | [Codcel Table Engine](https://github.com/codcel-io/codcel-table-engine) | Shared traits and utilities for Excel-like table operations |
 | [Codcel Parquet Engine](https://github.com/codcel-io/codcel-parquet-engine) | Read-only Parquet table engine with query caching |
 | [Codcel PostgreSQL Engine](https://github.com/codcel-io/codcel-postgresql-engine) | Full CRUD PostgreSQL table engine with connection pooling |

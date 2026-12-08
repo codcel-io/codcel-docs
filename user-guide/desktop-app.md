@@ -104,15 +104,16 @@ You can import files in two ways:
 |--------|-----------|----------------|
 | Excel Workbook | `.xlsx` | **Recommended** -- best compatibility |
 | Excel 97-2003 Workbook | `.xls` | Supported -- older format with fewer features |
-| Excel Macro-Enabled Workbook | `.xlsm` | Supported -- macros/VBA are ignored |
+| Excel Macro-Enabled Workbook | `.xlsm` | Supported -- **use this if your formulas call VBA functions** |
 | Excel Binary Workbook | `.xlsb` | Supported -- may have parsing limitations for complex workbooks |
 | Excel Add-In | `.xla` | Supported |
-| Excel Macro-Enabled Add-In | `.xlam` | Supported -- macros/VBA are ignored |
+| Excel Macro-Enabled Add-In | `.xlam` | Supported |
 | OpenDocument Spreadsheet | `.ods` | Supported |
 
 **Notes:**
-- **`.xlsx` is recommended** for best compatibility and most reliable parsing
-- **Macros and VBA** are not transpiled -- Codcel reads formula logic only, not macro code
+- **`.xlsx` is recommended** for workbooks without VBA. It can't hold VBA, so keep a workbook with VBA functions as `.xlsm`
+- **VBA functions** that formulas call are [converted to Rust](./vba-functions.md) (needs credits)
+- **Macros and event procedures** are not run
 - **`.xlsb`** (binary format) is supported but `.xlsx` is preferred for complex workbooks
 - **`.xls`** (legacy format) supports fewer modern Excel features
 

@@ -26,6 +26,8 @@ For each output cell annotated with `*O*`, Codcel generates a test case that:
 
 The tests are generated in the native test framework for each output target.
 
+If your formulas call [VBA functions](./vba-functions.md), the Rust library also has a test for each cell whose formula is just such a call. Run them with `cargo test vba`. See [how converted VBA is checked](./vba/differences.md#how-it-is-checked).
+
 ---
 
 ## Running Tests by Target

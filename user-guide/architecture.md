@@ -23,7 +23,7 @@ Codcel consists of several components that work together:
          |
          v
 +-------------------+
-|    Transpiler     |  Reads formulas, resolves references, generates code
+|    Transpiler     |  Reads formulas and VBA, resolves references, generates code
 +-------------------+
          |
          v
@@ -32,7 +32,12 @@ Codcel consists of several components that work together:
 |                   |     |  Excel-compatible formulas   |
 |  - Calculations   |     +----------------------------+
 |  - Models         |
-|  - Servers        |     +----------------------------+
+|  - VBA functions  |     +----------------------------+
+|                   |---->|  Codcel VBA Engine          |  (open source)
+|                   |     |  VBA rules for converted VBA |
+|                   |     +----------------------------+
+|  - Servers        |
+|                   |     +----------------------------+
 |  - Web Clients    |---->|  Codcel Table Engine        |  (open source)
 |  - CLI / MCP      |     |  Async trait for table ops   |
 +-------------------+     +----------------------------+
@@ -50,7 +55,7 @@ Codcel consists of several components that work together:
 
 ## Open-Source Components
 
-Codcel provides four open-source engine crates written in Rust, plus this documentation. The
+Codcel provides five open-source engine crates written in Rust, plus this documentation. The
 engine crates are licensed **MIT OR Apache-2.0** -- no field-of-use restrictions, no commercial
 carve-outs -- and are published on crates.io, so a generated Rust project resolves them as
 ordinary dependencies without needing git access:
@@ -58,6 +63,7 @@ ordinary dependencies without needing git access:
 | Crate | Role | crates.io |
 |-------|------|-----------|
 | `codcel-calculation-engine` | Excel-compatible formula evaluation | [link](https://crates.io/crates/codcel-calculation-engine) |
+| `codcel-vba-engine` | VBA semantics for [VBA functions converted to Rust](./vba-functions.md) | [link](https://crates.io/crates/codcel-vba-engine) |
 | `codcel-table-engine` | The `CodcelTable` trait -- a backend-agnostic table interface | [link](https://crates.io/crates/codcel-table-engine) |
 | `codcel-parquet-engine` | Read-only `CodcelTable` implementation over Parquet | [link](https://crates.io/crates/codcel-parquet-engine) |
 | `codcel-postgresql-engine` | Full CRUD `CodcelTable` implementation over PostgreSQL | [link](https://crates.io/crates/codcel-postgresql-engine) |
@@ -79,6 +85,19 @@ Generated code depends on this engine at runtime. The engine handles:
 - Iterative calculation for circular references
 
 To see where a slow calculation spends its time, set `CODCEL_PROFILE` before running it. The engines then count per-request cache lookups and hits, fill-down cell reads and, for Parquet tables, SQL queries. Read the counts with `codcel_calculation_engine::profile::take()` and `codcel_parquet_engine::profile::take()`. `CODCEL_PROFILE_KEYS` also counts lookups and misses per cell, read with `codcel_calculation_engine::profile::take_top_keys(n)`, so a cell calculated more than once stands out. With neither variable set, the counters cost a check of a cached flag.
+
+### Codcel VBA Engine
+
+The runtime for [VBA functions converted to Rust](./vba-functions.md). VBA has its own rules, which differ from both Rust's and Excel's, and the converted code calls this engine for each of them:
+
+- **Values:** a `Variant` with VBA's types, including `Integer`, `Currency`, `Date`, Empty, Null and error values
+- **Operators:** VBA's type promotion, overflow and text comparison
+- **Built-in functions:** [100 functions](./vba/functions.md) such as `Format`, `InStr`, `DateAdd` and `Pmt`
+- **Worksheet functions:** [378 members](./vba/worksheet-functions.md) of `WorksheetFunction`, calculated by the Calculation Engine
+- **Objects:** `Range`, `Worksheet`, `Scripting.Dictionary` and `Collection`
+- **Errors:** VBA's run-time errors, with their numbers
+
+Only projects whose formulas call converted VBA functions depend on it. The source is on [GitHub](https://github.com/codcel-io/codcel-vba-engine).
 
 ### Codcel Table Engine
 
@@ -144,9 +163,9 @@ Used for [CRUD Tables](./crud-tables.md) (mutable data with create/read/update/d
 
 When you generate a project, the transpiler processes your Excel workbook in this order:
 
-1. **Load:** Read the Excel file, extract formulas, cell values, named ranges, and configuration sheets
+1. **Load:** Read the Excel file, extract formulas, cell values, named ranges, configuration sheets and VBA
 2. **Analyse:** Build a dependency graph, detect circular references, resolve cell references
-3. **Transpile:** Generate the Rust Calculation Library (always)
+3. **Transpile:** Generate the Rust Calculation Library (always), converting the [VBA functions](./vba-functions.md) the formulas call
 4. **Generate targets:** For each selected output target, apply language-specific templates to produce buildable projects
 
 Each generated project is self-contained with its own build configuration, dependencies, and tests.
@@ -164,6 +183,8 @@ Your Application --> Generated Calculation Library --> Codcel Calculation Engine
 ```
 
 Your application calls the generated library directly. No network involved.
+
+In every pattern on this page, a calculation that calls converted VBA functions also uses the Codcel VBA Engine.
 
 ### REST Server + Client
 

@@ -95,6 +95,17 @@ When disabled, the generated code uses full double-precision floating-point arit
 
 For more details, see [Rounding Differences](./differences/rounding.md).
 
+### Convert VBA Functions
+
+**Default:** `convert` (enabled)
+
+What Codcel does with the [VBA functions](./vba-functions.md) your formulas call. The setting in `codcel.toml` is `vba_conversion`:
+
+- `convert` converts them to Rust. This needs credits; a free run writes stubs.
+- `stub` writes each one as a stub for you to fill in.
+
+In the desktop app, this is the **Convert VBA functions to Rust** checkbox.
+
 ### Allow Lotus 1-2-3 1900 Date Bug
 
 **Default:** `true` (enabled)
@@ -218,6 +229,7 @@ strict_type_conversion = true
 csv_has_header = false
 csv_delimiter = ","
 use_excel_rounding = true
+vba_conversion = "convert"
 allow_lotus_1_2_3_1900_date_bug = true
 workbook_lotus_1_2_3_1900_date_bug = true
 date_system = "auto"
