@@ -53,6 +53,8 @@ Codcel's own checks against Excel use English (United Kingdom) settings. If your
 
 Module-level and `Static` variables keep their values for the life of the program, as Excel keeps them for the session. The result of a function that uses them can depend on the order the cells are calculated in, and on earlier calculations. On a server, all requests share the values.
 
+Calls of these functions run one at a time, as in Excel, so one request can't change the values while another request's call is running. Other functions run at the same time as each other.
+
 A cache that is filled once and then only read is fine. If a result depends on what ran before, pass the value as an argument instead. Codcel reports these functions in warning [T37](../error-codes.md#t37-a-converted-vba-function-keeps-values-between-calls).
 
 ## Functions that change every time
