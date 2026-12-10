@@ -192,6 +192,26 @@ These codes appear when generating code for a specific output target:
 
 ---
 
+### T40 - Output names differ only by case or separators
+
+**Type:** Warning
+
+**Message:** Output '{name}' at {sheet}!{cell} differs from output '{other}' only by case or separators, so the generated files and packages would clash — renamed to '{new name}'
+
+**Fix:** Usually nothing: the generated code works, with the later output (by sheet, row and column) given a number, such as `Varp2` next to `VarP`. Labels such as `var_p` and `varp` give names that differ only by case and underscores. Java and Kotlin package names drop both, and macOS and Windows file names ignore case, so without the number the two outputs' files would overwrite each other. To choose the names yourself, change one of the labels so the names differ by more than case or underscores. Combined outputs are renamed the same way when they clash with an output or with each other.
+
+---
+
+### T41 - Sheet names give the same name in generated code
+
+**Type:** Warning
+
+**Message:** The sheet names '{sheet}' and '{other}' give the same name in generated code, so '{sheet}' uses '{identifier}' in its function and table file names
+
+**Fix:** Nothing: the generated code keeps the two sheets apart. Generated function and table file names are built from the sheet name, keeping only ASCII letters, digits and `_`. So `Rates 2024` and `Rates-2024` both give `rates_2024`, and sheet names with no ASCII letters or digits (`売上`, `費用`) give the same empty name. The later sheet, in workbook order, gets a number (`rates_2024_2`), or `sheet_2` when its name has no ASCII letters or digits. Its Parquet and CSV table files, and its table ids in Table Mapping, use that name. Rename one of the sheets if you want to choose the name yourself.
+
+---
+
 ## Common Loader Codes (L)
 
 ### L36 - VBA project could not be read
