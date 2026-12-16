@@ -17,7 +17,7 @@ See LICENSE in the project root.
 - **It follows VBA's own rules** for numbers, text, dates, errors and arrays, including banker's rounding, `Integer` overflow and `On Error`.
 - **It works in every target language.** The other languages call the Rust calculation library, so Python, Java, C#, Go and the rest get your VBA functions as well.
 - **It is checked against Excel.** Codcel writes tests that compare the Rust with the results Excel saved in your workbook.
-- **You can read it.** Each Rust statement follows a comment with the VBA line it came from. It calls the open-source [Codcel VBA Engine](./architecture.md#codcel-vba-engine).
+- **You can read it.** Each Rust statement follows a comment with the VBA line it came from. It calls the open-source [Codcel VBA Engine](./architecture.md#codcel-vba-engine), published on [crates.io](https://crates.io/crates/codcel-vba-engine) with its source on [GitHub](https://github.com/codcel-io/codcel-vba-engine).
 - **You are told what wasn't converted.** A function Codcel can't convert becomes a stub that holds the original VBA and the reason, ready for you to write in Rust.
 
 !!! info "Functions, not macros"

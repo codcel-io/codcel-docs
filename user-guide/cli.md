@@ -481,7 +481,7 @@ so a generated calculation keeps producing identical numbers — `cargo update` 
 engine underneath it:
 
 ```toml
-codcel-calculation-engine = { version = "=0.1.10" }
+codcel-calculation-engine = { version = "=0.2.0" }
 ```
 
 When you are signed in, the CLI asks Codcel which engine versions this CLI release is certified
