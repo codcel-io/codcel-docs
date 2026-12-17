@@ -2,7 +2,7 @@
 SPDX-FileCopyrightText: Copyright (c) 2026 Codcel
 SPDX-License-Identifier: CC-BY-4.0
 
-This file is part of the Codcel documentation (https://codcel.io).
+This file is part of the Codcel documentation (https://codcel.io/en).
 See LICENSE in the project root.
 -->
 
@@ -17,7 +17,7 @@ credits.
 
 ## Creating a token
 
-1. Sign in at [codcel.io](https://codcel.io) as an organization owner and open **Account → API tokens**.
+1. Sign in at [codcel.io](https://codcel.io/en) as an organization owner and open **Account → API tokens**.
 2. Enter a name that says where the token will be used, for example
    `GitHub Actions – loan-model`.
 3. Choose when it expires: 30, 90, 180 or 365 days, or never.

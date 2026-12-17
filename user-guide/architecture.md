@@ -2,7 +2,7 @@
 SPDX-FileCopyrightText: Copyright (c) 2026 Codcel
 SPDX-License-Identifier: CC-BY-4.0
 
-This file is part of the Codcel documentation (https://codcel.io).
+This file is part of the Codcel documentation (https://codcel.io/en).
 See LICENSE in the project root.
 -->
 
@@ -124,7 +124,7 @@ The full-CRUD `CodcelTable` implementation used for [CRUD Tables](./crud-tables.
 
 This user guide is open source and community-improvable, licensed CC BY 4.0.
 
-Links to these repositories are available on the [Codcel website](https://codcel.io).
+Links to these repositories are available on the [Codcel website](https://codcel.io/en).
 
 ---
 

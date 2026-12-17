@@ -24,7 +24,7 @@ codcel generate model.xlsx --targets python,typescript-client
 
 ## Installation
 
-All installation methods download the same signed release binaries.
+All installation methods download the same release binaries.
 
 === "macOS / Linux"
 
@@ -69,9 +69,14 @@ All installation methods download the same signed release binaries.
     [releases page](https://github.com/codcel-io/codcel-cli/releases), check it against
     `SHA256SUMS`, and put the `codcel` binary on your `PATH`.
 
+    On macOS, a browser marks downloaded files as quarantined, and macOS then refuses to run
+    `codcel`. Clear the mark once with `xattr -d com.apple.quarantine codcel`, or install with
+    the install script or Homebrew instead. On Windows, if SmartScreen warns about `codcel.exe`,
+    choose **More info → Run anyway**.
+
 | Platform | Architectures |
 |----------|---------------|
-| macOS | Apple silicon (arm64), Intel (x86_64) — signed and notarized |
+| macOS | Apple silicon (arm64), Intel (x86_64) |
 | Linux | x86_64, arm64 — static binaries, no system libraries needed |
 | Windows | x86_64 |
 

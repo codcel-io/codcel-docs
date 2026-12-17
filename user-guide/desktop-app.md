@@ -2,7 +2,7 @@
 SPDX-FileCopyrightText: Copyright (c) 2026 Codcel
 SPDX-License-Identifier: CC-BY-4.0
 
-This file is part of the Codcel documentation (https://codcel.io).
+This file is part of the Codcel documentation (https://codcel.io/en).
 See LICENSE in the project root.
 -->
 
@@ -10,7 +10,7 @@ See LICENSE in the project root.
 
 The Codcel Desktop application is the primary tool for transforming Excel spreadsheets into production-ready software. It runs entirely on your local machine and is available for **Windows**, **macOS**, and **Linux**.
 
-Download the latest version from [codcel.io](https://codcel.io).
+Download the latest version from [codcel.io](https://codcel.io/en).
 
 ---
 

@@ -6,7 +6,7 @@ description: "What Codcel is, how it turns Excel workbooks into source code, and
 SPDX-FileCopyrightText: Copyright (c) 2026 Codcel
 SPDX-License-Identifier: CC-BY-4.0
 
-This file is part of the Codcel documentation (https://codcel.io).
+This file is part of the Codcel documentation (https://codcel.io/en).
 See LICENSE in the project root.
 -->
 
@@ -63,7 +63,7 @@ Codcel eliminates these risks by automating the conversion process with consiste
 
 To begin using Codcel:
 
-1. [Download Codcel](https://codcel.io/download) for your platform (Windows, macOS, Linux)
+1. [Download Codcel](https://codcel.io/en/download) for your platform (Windows, macOS, Linux)
 2. Prepare your Excel file following the [Excel Guidelines](./codcel-excel-guidelines.md)
 3. Import your spreadsheet into the Codcel Desktop app
 4. [Annotate](./annotations.md) your inputs, outputs, tables, and UI elements

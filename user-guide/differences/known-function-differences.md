@@ -2,7 +2,7 @@
 SPDX-FileCopyrightText: Copyright (c) 2026 Codcel
 SPDX-License-Identifier: CC-BY-4.0
 
-This file is part of the Codcel documentation (https://codcel.io).
+This file is part of the Codcel documentation (https://codcel.io/en).
 See LICENSE in the project root.
 -->
 
@@ -84,4 +84,4 @@ See the [Alphabetical Function List](../alphabetical-functions.md) for the compl
 
 If you discover a calculation that produces different results between Codcel and Excel, the generated test documentation is the first place to check. It compares Codcel's output against the values in your Excel workbook for the specific inputs defined there.
 
-For differences not covered in this documentation, please contact support or visit [codcel.io](https://codcel.io).
+For differences not covered in this documentation, please contact support or visit [codcel.io](https://codcel.io/en).
