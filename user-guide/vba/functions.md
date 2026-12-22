@@ -12,11 +12,11 @@ See LICENSE in the project root.
 
 # VBA Built-in Functions
 
-Codcel converts calls to these 100 built-in VBA functions. Each one follows VBA's rules, not the rules of the Excel function with the same name.
+Codcel converts calls to these 121 built-in VBA functions. Each one follows VBA's rules, not the rules of the Excel function with the same name.
 
 - **Not in this list?** Codcel doesn't convert it. See [what to use instead](./not-supported.md#built-in-functions).
 - **Excel's own functions**, such as `WorksheetFunction.VLookup`, are on [Worksheet Functions in VBA](./worksheet-functions.md).
-- **Named arguments** (`Replace(Expression:=s, …)`) are not converted for built-in functions. Write the arguments in order.
+- **Named arguments** work: `Replace(Expression:=s, Find:="a", Replace:="b")`. The names are VBA's own, as the editor shows them.
 - **Errors** are VBA run-time errors. `On Error` can handle them; if nothing does, the cell shows `#VALUE!`. Every function raises error 13 (type mismatch) for a value it can't read.
 - The `VBA.` prefix works: `VBA.Left(s, 3)`.
 
@@ -24,25 +24,26 @@ Codcel converts calls to these 100 built-in VBA functions. Each one follows VBA'
 
 | | |
 |---|---|
-| **A** | [`Abs`](#abs) · [`Array`](#array) · [`Asc`](#asc) · [`AscW`](#ascw) · [`Atn`](#atn) |
-| **C** | [`CBool`](#cbool) · [`CByte`](#cbyte) · [`CCur`](#ccur) · [`CDate`](#cdate) · [`CDbl`](#cdbl) · [`Choose`](#choose) · [`Chr`](#chr) · [`ChrW`](#chrw) · [`CInt`](#cint) · [`CLng`](#clng) · [`Cos`](#cos) · [`CSng`](#csng) · [`CStr`](#cstr) · [`CVar`](#cvar) · [`CVDate`](#cvdate) · [`CVErr`](#cverr) |
-| **D** | [`Date`](#date) · [`DateAdd`](#dateadd) · [`DateDiff`](#datediff) · [`DatePart`](#datepart) · [`DateSerial`](#dateserial) · [`Day`](#day) · [`DDB`](#ddb) |
-| **E** | [`Exp`](#exp) |
-| **F** | [`Fix`](#fix) · [`Format`](#format) · [`FormatCurrency`](#formatcurrency) · [`FormatDateTime`](#formatdatetime) · [`FormatNumber`](#formatnumber) · [`FormatPercent`](#formatpercent) · [`FV`](#fv) |
+| **A** | [`Abs`](#abs) · [`Array`](#array) · [`Asc`](#asc) · [`AscB`](#ascb-chrb-instrb-leftb-lenb-midb-rightb) · [`AscW`](#ascw) · [`Atn`](#atn) |
+| **C** | [`CBool`](#cbool) · [`CByte`](#cbyte) · [`CCur`](#ccur) · [`CDate`](#cdate) · [`CDbl`](#cdbl) · [`Choose`](#choose) · [`Chr`](#chr) · [`ChrB`](#ascb-chrb-instrb-leftb-lenb-midb-rightb) · [`ChrW`](#chrw) · [`CInt`](#cint) · [`CLng`](#clng) · [`CLngLng`](#clnglng-clngptr) · [`CLngPtr`](#clnglng-clngptr) · [`Cos`](#cos) · [`CSng`](#csng) · [`CStr`](#cstr) · [`CVar`](#cvar) · [`CVDate`](#cvdate) · [`CVErr`](#cverr) |
+| **D** | [`Date`](#date) · [`DateAdd`](#dateadd) · [`DateDiff`](#datediff) · [`DatePart`](#datepart) · [`DateSerial`](#dateserial) · [`DateValue`](#datevalue) · [`Day`](#day) · [`DDB`](#ddb) |
+| **E** | [`Error`](#error) · [`Exp`](#exp) |
+| **F** | [`Filter`](#filter) · [`Fix`](#fix) · [`Format`](#format) · [`FormatCurrency`](#formatcurrency) · [`FormatDateTime`](#formatdatetime) · [`FormatNumber`](#formatnumber) · [`FormatPercent`](#formatpercent) · [`FV`](#fv) |
 | **H** | [`Hex`](#hex) · [`Hour`](#hour) |
-| **I** | [`IIf`](#iif) · [`InStr`](#instr) · [`InStrRev`](#instrrev) · [`Int`](#int) · [`IPmt`](#ipmt) · [`IRR`](#irr) · [`IsArray`](#isarray) · [`IsEmpty`](#isempty) · [`IsError`](#iserror) · [`IsMissing`](#ismissing) · [`IsNull`](#isnull) · [`IsNumeric`](#isnumeric) · [`IsObject`](#isobject) |
+| **I** | [`IIf`](#iif) · [`InStr`](#instr) · [`InStrB`](#ascb-chrb-instrb-leftb-lenb-midb-rightb) · [`InStrRev`](#instrrev) · [`Int`](#int) · [`IPmt`](#ipmt) · [`IRR`](#irr) · [`IsArray`](#isarray) · [`IsDate`](#isdate) · [`IsEmpty`](#isempty) · [`IsError`](#iserror) · [`IsMissing`](#ismissing) · [`IsNull`](#isnull) · [`IsNumeric`](#isnumeric) · [`IsObject`](#isobject) |
 | **J** | [`Join`](#join) |
-| **L** | [`LBound`](#lbound) · [`LCase`](#lcase) · [`Left`](#left) · [`Len`](#len) · [`Log`](#log) · [`LTrim`](#ltrim) |
-| **M** | [`Mid`](#mid) · [`Minute`](#minute) · [`MIRR`](#mirr) · [`Month`](#month) |
+| **L** | [`LBound`](#lbound) · [`LCase`](#lcase) · [`Left`](#left) · [`LeftB`](#ascb-chrb-instrb-leftb-lenb-midb-rightb) · [`Len`](#len) · [`LenB`](#ascb-chrb-instrb-leftb-lenb-midb-rightb) · [`Log`](#log) · [`LTrim`](#ltrim) |
+| **M** | [`Mid`](#mid) · [`MidB`](#ascb-chrb-instrb-leftb-lenb-midb-rightb) · [`Minute`](#minute) · [`MIRR`](#mirr) · [`Month`](#month) · [`MonthName`](#monthname) |
 | **N** | [`Now`](#now) · [`NPer`](#nper) · [`NPV`](#npv) |
 | **O** | [`Oct`](#oct) |
-| **P** | [`Pmt`](#pmt) · [`PPmt`](#ppmt) · [`PV`](#pv) |
-| **R** | [`Randomize`](#randomize) · [`Rate`](#rate) · [`Replace`](#replace) · [`Right`](#right) · [`Rnd`](#rnd) · [`Round`](#round) · [`RTrim`](#rtrim) |
-| **S** | [`Second`](#second) · [`Sgn`](#sgn) · [`Sin`](#sin) · [`SLN`](#sln) · [`Space`](#space) · [`Split`](#split) · [`Sqr`](#sqr) · [`Str`](#str) · [`StrComp`](#strcomp) · [`String`](#string) · [`Switch`](#switch) · [`SYD`](#syd) |
-| **T** | [`Tan`](#tan) · [`Time`](#time) · [`Timer`](#timer) · [`TimeSerial`](#timeserial) · [`Trim`](#trim) · [`TypeName`](#typename) |
+| **P** | [`Partition`](#partition) · [`Pmt`](#pmt) · [`PPmt`](#ppmt) · [`PV`](#pv) |
+| **Q** | [`QBColor`](#qbcolor) |
+| **R** | [`Randomize`](#randomize) · [`Rate`](#rate) · [`Replace`](#replace) · [`RGB`](#rgb) · [`Right`](#right) · [`RightB`](#ascb-chrb-instrb-leftb-lenb-midb-rightb) · [`Rnd`](#rnd) · [`Round`](#round) · [`RTrim`](#rtrim) |
+| **S** | [`Second`](#second) · [`Sgn`](#sgn) · [`Sin`](#sin) · [`SLN`](#sln) · [`Space`](#space) · [`Split`](#split) · [`Sqr`](#sqr) · [`Str`](#str) · [`StrComp`](#strcomp) · [`StrConv`](#strconv) · [`String`](#string) · [`StrReverse`](#strreverse) · [`Switch`](#switch) · [`SYD`](#syd) |
+| **T** | [`Tan`](#tan) · [`Time`](#time) · [`Timer`](#timer) · [`TimeSerial`](#timeserial) · [`TimeValue`](#timevalue) · [`Trim`](#trim) · [`TypeName`](#typename) |
 | **U** | [`UBound`](#ubound) · [`UCase`](#ucase) |
 | **V** | [`Val`](#val) · [`VarType`](#vartype) |
-| **W** | [`Weekday`](#weekday) |
+| **W** | [`Weekday`](#weekday) · [`WeekdayName`](#weekdayname) |
 | **Y** | [`Year`](#year) |
 
 ---
@@ -59,11 +60,28 @@ Where a function takes *compare*, use `vbBinaryCompare` (case matters) or `vbTex
 Asc(text)
 ```
 
-The Windows-1252 code of the first character. A character that code page doesn't have gives 63 (`?`). Empty text is error 5.
+The Windows-1252 code of the first character. A character that code page doesn't have gives the code of the nearest one it has, or 63 (`?`). Empty text is error 5.
 
 - `Asc("A")` is `65`
 - `Asc("€")` is `128`
 - `Asc("")` raises error 5
+
+### AscB, ChrB, InStrB, LeftB, LenB, MidB, RightB
+
+```vbnet
+AscB(text)
+ChrB(code)
+InStrB([start,] text, find [, compare])
+LeftB(text, bytes)
+LenB(value)
+MidB(text, start [, bytes])
+RightB(text, bytes)
+```
+
+The functions without `B`, counted in bytes. A character is two bytes.
+
+- `LenB("abcd")` is `8`
+- `InStrB(1, "abAB", "b", vbBinaryCompare)` is `3`
 
 ### AscW
 
@@ -96,6 +114,17 @@ ChrW(code)
 **$** The character with this Unicode (UTF-16) code, -32768 to 65535.
 
 - `ChrW(8364)` is `"€"`
+
+### Filter
+
+```vbnet
+Filter(array, match [, include [, compare]])
+```
+
+The items of an array of text that contain *match*, in a new array from 0. With *include* False, the items that don't. No items gives an empty array, whose `UBound` is -1.
+
+- `Filter(Array("ab", "b", "Bc", "d"), "b")` holds `"ab"` and `"b"`
+- `Filter(Array("ab", "b", "Bc", "d"), "b", False)` holds `"Bc"` and `"d"`
 
 ### InStr
 
@@ -249,6 +278,16 @@ StrComp(text1, text2 [, compare])
 - `StrComp("a", "B", vbTextCompare)` is `-1`
 - `StrComp("a", "B", vbBinaryCompare)` is `1`
 
+### StrConv
+
+```vbnet
+StrConv(text, conversion)
+```
+
+Text in another form: `vbUpperCase`, `vbLowerCase`, `vbProperCase`, or `vbUnicode` and `vbFromUnicode` between text and bytes. The conversions for East Asian text, and two at once, are error 5, as in Excel on a western PC.
+
+- `StrConv("hello world", vbProperCase)` is `"Hello World"`
+
 ### String
 
 ```vbnet
@@ -259,6 +298,16 @@ String(count, character)
 
 - `String(3, "ab")` is `"aaa"`
 - `String(3, 65)` is `"AAA"`
+
+### StrReverse
+
+```vbnet
+StrReverse(text)
+```
+
+The characters in reverse order. Null is error 94.
+
+- `StrReverse("abc")` is `"cba"`
 
 ### Trim
 
@@ -456,6 +505,17 @@ A Long, -2,147,483,648 to 2,147,483,647, halves rounded to even.
 - `CLng(2.5)` is `2`
 - `CLng("&HFF")` is `255`
 
+### CLngLng, CLngPtr
+
+```vbnet
+CLngLng(value)
+CLngPtr(value)
+```
+
+A `LongLong`: a whole number of 64 bits. Halves round to even, as in [`CLng`](#clng).
+
+- `CLngLng("3000000000")` is `3000000000`
+
 ### CSng
 
 ```vbnet
@@ -630,6 +690,27 @@ The **natural** logarithm. Zero or a negative number is error 5.
 - `Log(10)` is about `2.30258509`
 - `Log(0)` raises error 5
 
+### Partition
+
+```vbnet
+Partition(number, start, stop, interval)
+```
+
+The range of numbers that *number* falls in, as text. Both sides are as wide as the widest can be.
+
+- `Partition(5, 0, 100, 10)` is `"  0:  9"`
+- `Partition(101, 0, 100, 10)` is `"101:   "`
+
+### QBColor
+
+```vbnet
+QBColor(number)
+```
+
+One of 16 colours, 0 to 15, as a Long. Any other number is error 5.
+
+- `QBColor(12)` is `255`
+
 ### Randomize
 
 ```vbnet
@@ -637,6 +718,16 @@ Randomize [number]
 ```
 
 Starts a new sequence for `Rnd`, from *number* or the time. Converted functions that use it are [volatile](./differences.md#functions-that-change-every-time).
+
+### RGB
+
+```vbnet
+RGB(red, green, blue)
+```
+
+A colour as a Long. A part above 255 counts as 255; a negative one is error 5.
+
+- `RGB(1, 2, 3)` is `197121`
 
 ### Rnd
 
@@ -765,6 +856,16 @@ A Date. Months and days outside their range carry over, so day 0 is the last day
 - `Format(DateSerial(2024, 3, 0), "yyyy-mm-dd")` is `"2024-02-29"`
 - `Year(DateSerial(30, 1, 1))` is `2030`
 
+### DateValue
+
+```vbnet
+DateValue(date)
+```
+
+The date in a text or a Date, without its time. A number is error 13.
+
+- `DateValue("31/01/2020 18:00")` is 31 January 2020 in a project generated for the UK
+
 ### Day
 
 ```vbnet
@@ -804,6 +905,18 @@ Month(date)
 The month, 1 to 12.
 
 - `Month(#1/15/2024#)` is `1`
+
+### MonthName
+
+```vbnet
+MonthName(month [, abbreviate])
+```
+
+The name of a month, 1 to 12, in the language of the locale.
+
+- `MonthName(9)` is `"September"`
+- `MonthName(9, True)` is `"Sep"`
+- `MonthName(13)` raises error 5
 
 ### Now
 
@@ -855,6 +968,16 @@ A time. Values outside their range carry over.
 
 - `Format(TimeSerial(14, 90, 0), "hh:nn")` is `"15:30"`
 
+### TimeValue
+
+```vbnet
+TimeValue(time)
+```
+
+The time in a text or a Date, without its date. A number is error 13.
+
+- `TimeValue("6:15 PM")` is 18:15
+
 ### Weekday
 
 ```vbnet
@@ -865,6 +988,17 @@ The day of the week, 1 for the first day.
 
 - `Weekday(#1/15/2024#)` is `2`
 - `Weekday(#1/15/2024#, vbMonday)` is `1`
+
+### WeekdayName
+
+```vbnet
+WeekdayName(weekday [, abbreviate [, firstdayofweek]])
+```
+
+The name of the day that comes *weekday*th in the week. Unlike in [`Weekday`](#weekday), a first day you leave out is the locale's: Monday in the UK, Sunday in the US.
+
+- `WeekdayName(1, False, vbSunday)` is `"Sunday"`
+- `WeekdayName(1)` is `"Monday"` in the UK
 
 ### Year
 
@@ -880,6 +1014,16 @@ The year.
 
 ## Information functions
 
+### Error
+
+```vbnet
+Error([number])
+```
+
+The text of a VBA error; without *number*, of the last one.
+
+- `Error(11)` is `"Division by zero"`
+
 ### IsArray
 
 ```vbnet
@@ -889,6 +1033,18 @@ IsArray(value)
 True for an array.
 
 - `IsArray(Array(1, 2))` is `True`
+
+### IsDate
+
+```vbnet
+IsDate(value)
+```
+
+True for a Date, and for text that `CDate` reads as a date or time. A number isn't a date.
+
+- `IsDate("31 January 2020")` is `True`
+- `IsDate("32/01/2020")` is `False`
+- `IsDate(45306)` is `False`
 
 ### IsEmpty
 

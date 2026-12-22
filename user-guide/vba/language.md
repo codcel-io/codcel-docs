@@ -26,16 +26,18 @@ This page lists the parts of the VBA language that Codcel converts. Anything not
 | `Currency` | Yes | Four decimals |
 | `Date` | Yes | Days since 30 December 1899 |
 | `String` | Yes | UTF-16, as in VBA |
-| `String * 10` | Yes | Padded with spaces or cut to its length. The length must be a number, not a constant |
+| `String * 10`, `String * SIZE` | Yes | Padded with spaces or cut to its length. `SIZE` is a constant |
 | `Variant` | Yes | Keeps VBA's types, and Empty, Null, error values and missing arguments. Overflow widens Integer to Long to Double |
 | `Object`, `Range`, `Worksheet` | Yes | See [Ranges and Objects](./objects.md) |
 | `Collection`, `Dictionary`, `Scripting.Dictionary` | Yes | Also with `As New` |
 | `Type … End Type` | Yes | With array, nested and object fields. Assigning one copies it |
 | `Enum … End Enum` | Yes | A `Long`. Both `High` and `Level.High` work |
-| `LongLong`, `LongPtr`, `Decimal` | **No** | Use `Long`, `Double` or `Currency` |
-| Your own class modules | **No** | See [What Is Not Supported](./not-supported.md#language) |
+| `LongLong`, `LongPtr` | Yes | 64 bits, as in 64-bit Excel |
+| Your own class modules | Yes | See [Classes](#classes) |
+| `RegExp`, `MatchCollection`, `Match`, `SubMatches` | Yes | See [RegExp](./objects.md#regexp) |
+| `Decimal` | **No** | Use `Double` or `Currency` |
 
-Type suffixes (`x%`, `x&`, `x!`, `x#`, `x@`, `x$`) work in names and numbers. So do `&H` and `&O` numbers and `#1/15/2024#` dates.
+Type suffixes (`x%`, `x&`, `x^`, `x!`, `x#`, `x@`, `x$`) work in names and numbers. So do `&H` and `&O` numbers and `#1/15/2024#` dates.
 
 ## Declarations
 
@@ -45,12 +47,14 @@ Type suffixes (`x%`, `x&`, `x!`, `x#`, `x@`, `x$`) work in names and numbers. So
 | `Private`, `Public` and `Dim` at the top of a module | Module-level variables keep their values [between calls](./differences.md#values-kept-between-calls) |
 | `Static x`, `Static Function` | The same |
 | Undeclared variables | Work as in VBA when the module has no `Option Explicit`. [Use `Option Explicit` anyway](./not-supported.md#names-codcel-doesnt-know) |
+| `DefInt`, `DefLng`, `DefStr` and the like | |
 | `Option Explicit`, `Option Base 0` or `1`, `Option Compare Binary` or `Text` | `Option Private Module` hides a module's functions from cells, as in Excel |
 | `#If`, `#ElseIf`, `#Else`, `#Const` | Read as 64-bit Excel on Windows |
 
 ## Arrays
 
 - **Fixed and dynamic arrays**, of several dimensions and with any lower bound: `Dim a(1 To 3, 0 To 5) As Double`.
+- **Arrays of any type**, including objects, classes and fixed-length strings: `Dim parts(3) As Range`.
 - **`ReDim` and `ReDim Preserve`.** With `Preserve`, only the last dimension's upper bound can change; anything else is error 9.
 - **`Erase`** resets a fixed array and empties a dynamic one.
 - **Assigning an array copies it.**
@@ -67,7 +71,8 @@ Type suffixes (`x%`, `x&`, `x!`, `x#`, `x@`, `x$`) work in names and numbers. So
 | `=` `<>` `<` `<=` `>` `>=` | Follow `Option Compare` for text |
 | `And` `Or` `Not` `Xor` `Eqv` `Imp` | Work on bits for numbers: `5 And 3` is 1. Both sides are always evaluated |
 | `Like` | `?`, `*`, `#`, `[a-c]` and `[!a-c]` |
-| `Is`, `TypeOf … Is` | `TypeOf` knows `Object`, `Range`, `Worksheet`, `Dictionary` and `Collection` |
+| `Is`, `TypeOf … Is` | `TypeOf` knows `Object`, `Range`, `Worksheet`, `Dictionary`, `Collection` and your own classes |
+| `d!key` | The same as `d("key")` |
 
 A sum of two whole-number literals or typed variables keeps their type. `32767 + 1` is therefore error 6, as in VBA; write `32767& + 1`.
 
@@ -82,7 +87,7 @@ A sum of two whole-number literals or typed variables keeps their type. `32767 +
 | `Do While`, `Do Until`, `Loop While`, `Loop Until`, `While … Wend` | |
 | `With` | On ranges, sheets, objects and user-defined types |
 | `Exit For`, `Exit Do`, `Exit Function`, `Exit Sub` | |
-| `GoTo`, `GoSub … Return`, line labels and numbers | |
+| `GoTo`, `GoSub … Return`, line labels and numbers | Also `On x GoTo a, b` and `On x GoSub a, b` |
 | `Let`, `Set`, `Call` | |
 | `Debug.Print`, `Debug.Assert`, `DoEvents`, `Application.Volatile` | Accepted, and do nothing |
 
@@ -98,7 +103,8 @@ A sum of two whole-number literals or typed variables keeps their type. `32767 +
 - **`ByRef` and `ByVal`.** `ByRef` is the default, as in VBA, and changes reach the caller's variable.
 - **`Optional` arguments**, with or without a default, and `IsMissing`.
 - **`ParamArray`.**
-- **Named arguments** when calling your own procedures: `Rate(Age:=40, Term:=10)`.
+- **`Property Get`, `Let` and `Set`**, in standard and class modules.
+- **Named arguments** when calling your own procedures and VBA's built-in functions: `Rate(Age:=40, Term:=10)`, `Replace(s, Find:="a", Replace:="b")`.
 - **Calls** to other `Function`s and `Sub`s in any standard module, and recursion.
 
 **Arguments from cells.** Excel converts a cell's value to the type of the parameter before the call, and so does Codcel. Text passed to `ByVal Age As Integer` shows `#VALUE!`, and 40000 shows `#NUM!`. A `Variant` or `Range` parameter receives the cell itself.
@@ -114,6 +120,47 @@ A sum of two whole-number literals or typed variables keeps their type. `32767 +
 | An array | The array, spilled |
 | Nothing, because an error was not handled | `#VALUE!` |
 
+## Classes
+
+A function can create and use objects of the workbook's own class modules:
+
+```vbnet
+' In the class module Account
+Private balance As Double
+
+Public Sub Pay(ByVal amount As Double)
+    balance = balance + amount
+End Sub
+
+Public Property Get Total() As Double
+    Total = balance
+End Property
+```
+
+```vbnet
+' In a standard module
+Public Function PaidTwice(ByVal amount As Double) As Double
+    Dim a As New Account
+    a.Pay amount
+    a.Pay amount
+    PaidTwice = a.Total
+End Function
+```
+
+These work as in VBA:
+
+- `Private` and `Public` variables, `Sub`, `Function`, `Property Get`, `Let` and `Set`, and `Me`;
+- `New`, `As New`, and `Class_Initialize`;
+- objects in arrays, collections, dictionaries, user-defined types and other objects;
+- a default member (`Attribute Value.VB_UserMemId = 0`), and `For Each` over a class that returns a `Collection`'s enumerator;
+- variables declared `As Object` or `As Variant`, whose members are found when the code runs;
+- `Is`, `TypeOf` and `TypeName`.
+
+`Class_Terminate`, `Implements` and events are [not supported](./not-supported.md#language).
+
+!!! warning "Objects that refer to each other"
+    Two objects that each hold the other are never freed, as in VBA. In Excel the memory comes back when Excel closes. In a server that runs for weeks it adds up, so set one of the references to `Nothing` before the function ends.
+
 ## Error handling
 
 | VBA | Notes |
@@ -121,8 +168,9 @@ A sum of two whole-number literals or typed variables keeps their type. `32767 +
 | `On Error GoTo label`, `On Error GoTo 0`, `On Error GoTo -1` | |
 | `On Error Resume Next` | |
 | `Resume`, `Resume Next`, `Resume label` | |
-| `Err.Number`, `Err.Description`, `Err.Clear` | `Err.Source` and the other members are not converted |
-| `Err.Raise number, source, description` | The number and description are kept; the source is ignored. `vbObjectError + 513` works |
+| `Err.Number`, `Err.Description`, `Err.Source`, `Err.Clear`, `Err` on its own, `Erl` | `Err` alone is its number |
+| `Err.Raise number, source, description` | `vbObjectError + 513` works |
+| `Error 5`, `Error(5)` | The old statement, and the text of an error |
 
 Run-time errors have VBA's numbers, so `If Err.Number = 11 Then` works as before. These are the common ones:
 
@@ -133,6 +181,7 @@ Run-time errors have VBA's numbers, so `If Err.Number = 11 Then` works as before
 | 9 | Subscript out of range |
 | 11 | Division by zero |
 | 13 | Type mismatch |
+| 28 | Out of stack space: also a [regular expression](./objects.md#regexp) that takes too long |
 | 91 | Object variable not set |
 | 94 | Invalid use of Null |
 | 438 | Object doesn't support this property or method |
@@ -142,18 +191,6 @@ Run-time errors have VBA's numbers, so `If Err.Number = 11 Then` works as before
 
 ## Constants
 
-Your own `Const`s and `Enum`s convert. So do these built-in constants:
+Your own `Const`s and `Enum`s convert. So does **every named constant of VBA and Excel**: `vbCrLf`, `vbYes`, `vbUpperCase`, `vbKeyA`, `xlUp`, `xlErrNA`, `xlCalculationManual`, `rgbTomato` and the rest. `BinaryCompare` and `TextCompare`, which belong to the Scripting library, work too.
 
-| Group | Constants |
-|---|---|
-| Text | `vbCrLf` `vbNewLine` `vbCr` `vbLf` `vbTab` `vbNullString` `vbNullChar` `vbBack` `vbFormFeed` `vbVerticalTab` |
-| Comparing | `vbBinaryCompare` `vbTextCompare` `vbDatabaseCompare` |
-| Days | `vbSunday` `vbMonday` `vbTuesday` `vbWednesday` `vbThursday` `vbFriday` `vbSaturday` `vbUseSystemDayOfWeek` |
-| First week of the year | `vbFirstJan1` `vbFirstFourDays` `vbFirstFullWeek` `vbUseSystem` |
-| Formatting | `vbTrue` `vbFalse` `vbUseDefault` `vbGeneralDate` `vbLongDate` `vbShortDate` `vbLongTime` `vbShortTime` |
-| Types (`VarType`) | `vbEmpty` `vbNull` `vbInteger` `vbLong` `vbSingle` `vbDouble` `vbCurrency` `vbDate` `vbString` `vbObject` `vbError` `vbBoolean` `vbVariant` `vbDataObject` `vbDecimal` `vbByte` `vbLongLong` `vbUserDefinedType` `vbArray` |
-| Errors | `vbObjectError` |
-| Cell errors (`CVErr`) | `xlErrNull` `xlErrDiv0` `xlErrValue` `xlErrRef` `xlErrName` `xlErrNum` `xlErrNA` |
-| Ranges | `xlUp` `xlDown` `xlToLeft` `xlToRight` `xlA1` `xlR1C1` |
-
-For any other built-in constant, such as `vbYes` or `vbUpperCase`, declare it yourself: `Const vbYes = 6`.
+For a constant of any other library, declare it yourself: `Const ForReading = 1`.

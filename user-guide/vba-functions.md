@@ -27,10 +27,10 @@ See LICENSE in the project root.
 
 | Page | What it answers |
 |---|---|
-| [Language Support](./vba/language.md) | Which types, statements, operators and constants convert |
-| [Built-in Functions](./vba/functions.md) | Each of the 100 built-in functions, with syntax and examples |
+| [Language Support](./vba/language.md) | Which types, statements, classes, operators and constants convert |
+| [Built-in Functions](./vba/functions.md) | Each of the 121 built-in functions, with syntax and examples |
 | [Worksheet Functions in VBA](./vba/worksheet-functions.md) | `WorksheetFunction.X` and `Application.X`: the 378 that work, and the 9 that don't |
-| [Ranges and Objects](./vba/objects.md) | `Range`, `Worksheets`, `Application`, `Dictionary`, `Collection` and `Err` |
+| [Ranges and Objects](./vba/objects.md) | `Range`, `Worksheets`, `Application`, `Dictionary`, `Collection`, `RegExp` and `Err` |
 | [What Is Not Supported](./vba/not-supported.md) | What doesn't convert, why, and what to do instead |
 | [When a Function Can't Be Converted](./vba/when-not-converted.md) | What Codcel does, and how to write the function yourself |
 | [Differences and Accuracy](./vba/differences.md) | Locales, values kept between calls, and known differences from Excel |
@@ -127,7 +127,7 @@ Excel lets a cell call only some VBA procedures, and Codcel follows the same rul
     - functions in a module with `Option Private Module`.
 - **Same name in two modules:** write the module in the formula, for example `=Pricing.Rate(A1)`.
 
-A formula that breaks these rules is error [T32](./error-codes.md#t32-vba-procedure-cannot-be-called-from-a-cell). The functions a cell calls can themselves call `Private` functions and `Sub`s in standard modules; Codcel converts those too.
+A formula that breaks these rules is error [T32](./error-codes.md#t32-vba-procedure-cannot-be-called-from-a-cell). The functions a cell calls can themselves call `Private` functions and `Sub`s in standard modules, and use the workbook's class modules; Codcel converts those too.
 
 Codcel reads only the VBA in the workbook itself, not in other workbooks or in add-ins you have installed. Copy the functions you need into the workbook.
 

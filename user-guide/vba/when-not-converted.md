@@ -31,14 +31,11 @@ Codcel converts a whole function or none of it. If the problem is in a procedure
 
 ## Example
 
-`IsPostcode` uses a Windows component for regular expressions, which generated code doesn't have:
+`IsPostcode` builds a formula as text and asks Excel to calculate it, which generated code can't do:
 
 ```vbnet
 Public Function IsPostcode(ByVal s As String) As Boolean
-    Dim re As Object
-    Set re = CreateObject("VBScript.RegExp")
-    re.Pattern = "^[A-Z]{1,2}[0-9]"
-    IsPostcode = re.Test(s)
+    IsPostcode = Evaluate("REGEXTEST(""" & s & """, ""^[A-Z]{1,2}[0-9]"")")
 End Function
 ```
 
@@ -46,7 +43,7 @@ Codcel reports:
 
 ```text
 T31: The VBA function Pricing.IsPostcode was not converted to Rust
-     (CreateObject (VBScript.RegExp) at L6): its Rust is `is_postcode` in src/vba_manual.rs
+     (Evaluate at L5): its Rust is `is_postcode` in src/vba_manual.rs
 ```
 
 You have two ways to fix it.
@@ -82,11 +79,11 @@ Each stub in `vba_manual.rs` looks like this:
 /// - `s`: `ByVal s As String`
 //
 // TODO(codcel-vba): convert Pricing.IsPostcode to Rust.
-// Not converted automatically: CreateObject (VBScript.RegExp) at L6.
+// Not converted automatically: Evaluate at L5.
 //
-// Original VBA (Pricing, lines 4-9):
+// Original VBA (Pricing, lines 4-6):
 //   4 | Public Function IsPostcode(ByVal s As String) As Boolean
-//   5 |     Dim re As Object
+//   5 |     IsPostcode = Evaluate("REGEXTEST(""" & s & """, ""^[A-Z]{1,2}[0-9]"")")
 //  ...
 //
 // Excel's results, which `cargo test vba` checks:

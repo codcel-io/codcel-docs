@@ -16,7 +16,7 @@ Converted VBA is meant to give the results Excel gives. This page covers how tha
 
 ## How it is checked
 
-**By Codcel.** The converter is tested with about 3,000 calls to VBA functions, in 40 workbooks calculated and saved by Excel for Windows. They cover arithmetic, conversions, rounding, text, dates, arrays, ranges, errors, dictionaries, financial functions and the worksheet functions. The few that differ are [listed below](#known-differences).
+**By Codcel.** The converter is tested with more than 4,500 calls to VBA functions, in 57 workbooks calculated and saved by Excel for Windows. They cover arithmetic, conversions, rounding, text, dates, arrays, ranges, errors, dictionaries, class modules, regular expressions, financial functions and the worksheet functions. The few that differ are [listed below](#known-differences).
 
 **In your project.** Codcel writes a test for each cell whose formula is just a call to a VBA function, such as `=PremiumRate(B2, B3)`. Each test compares the Rust with the value Excel saved:
 
@@ -77,7 +77,8 @@ A cache that is filled once and then only read is fine. If a result depends on w
 | `WorksheetFunction.MultiNomial`, `ImCsc`, `Xirr`, `OddFYield` | Differ in the last digits, where Excel is less exact |
 | `WorksheetFunction.Forecast_ETS_STAT` | The fitted parameters can differ from Excel's. See [FORECAST.ETS Precision](../differences/forecast-ets.md) |
 | `IRR` and `Rate` (VBA's own) | Match to about 9 digits |
-| `DateDiff` with a result beyond a `Long` | A `Double`, where 64-bit VBA gives a `LongLong`. The value is the same |
+| A regular expression that needs more than 50 million steps | Error 28, where Excel stops responding |
+| `ws.UsedRange` | The used cells when the workbook was saved, not as they are now |
 | A cell holding `""` as a constant | Is read as blank, so `IsEmpty` is True |
 
 Worksheet functions called from VBA use the same engine as your formulas, so [Differences](../differences.md) applies to them too.
