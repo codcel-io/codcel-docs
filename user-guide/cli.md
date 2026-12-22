@@ -36,7 +36,7 @@ All installation methods download the same release binaries.
     Choose a version or location with environment variables:
 
     ```bash
-    curl -fsSL https://codcel.io/install.sh | CODCEL_VERSION=0.2.0 CODCEL_INSTALL_DIR=/opt/bin sh
+    curl -fsSL https://codcel.io/install.sh | CODCEL_VERSION=0.2.1 CODCEL_INSTALL_DIR=/opt/bin sh
     ```
 
 === "Windows (PowerShell)"
@@ -486,7 +486,7 @@ so a generated calculation keeps producing identical numbers — `cargo update` 
 engine underneath it:
 
 ```toml
-codcel-calculation-engine = { version = "=0.2.0" }
+codcel-calculation-engine = { version = "=0.2.1" }
 ```
 
 When you are signed in, the CLI asks Codcel which engine versions this CLI release is certified
@@ -658,7 +658,7 @@ codcel generate model.xlsx --targets python --output-format json > result.json
 {
   "ok": true,
   "dry_run": false,
-  "version": "0.2.0",
+  "version": "0.2.1",
   "workbook": "/work/model.xlsx",
   "project": "model",
   "output_dir": "/work/codcel-output",
