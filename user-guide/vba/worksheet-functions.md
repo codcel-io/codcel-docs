@@ -43,6 +43,8 @@ End Function
 - **Arguments** can be ranges, arrays and values. Write them in order: [named arguments](./not-supported.md#built-in-functions) (`Arg1:=`) are not converted.
 - **Same name, different function.** VBA has its own `Round`, `Log`, `Trim`, `Replace`, `Pmt` and others, which give different results in some cases. `Round(2.5)` is 2, and `WorksheetFunction.Round(2.5, 0)` is 3. See [Built-in Functions](./functions.md).
 
+- **Hidden rows.** `Subtotal` and `Aggregate` leave out hidden rows and nested totals as Excel does. The hidden rows are those of the saved workbook: see [Hidden Rows in Codcel](../mathematical-functions/sub_total.md#hidden-rows-in-codcel).
+
 ## Supported
 
 Each name links to the Excel function's page, where there is one.

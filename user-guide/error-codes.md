@@ -240,7 +240,7 @@ These codes appear when generating code for a specific output target:
 
 **Type:** Warning
 
-**Message:** {function} at {cell} leaves out the rows that were hidden when the workbook was saved
+**Message:** {function} at {cell} leaves out the rows that were hidden when the workbook was saved. For converted VBA: The VBA function {name} at {cell} uses SUBTOTAL or AGGREGATE
 
 **Fix:** Nothing, if the same rows are always to be left out: the result is Excel's. The generated code leaves out these rows whatever its inputs are. If the rows to count depend on an input, use `SUMIFS`, `COUNTIFS` or `AVERAGEIFS` with a cell for the condition instead of hiding rows. To count the rows, show them and save the workbook again. See [SUBTOTAL](./mathematical-functions/sub_total.md#hidden-rows-in-codcel).
 
@@ -257,6 +257,7 @@ These codes appear when generating code for a specific output target:
 - the function number or the options are an input or are calculated
 - the range is only known when the code runs, as with `OFFSET`, `INDIRECT`, `INDEX` or a parameter of a `LAMBDA`
 - the range is in a `T_` sheet or a CRUD table
+- such a range is passed to converted VBA that calls `Subtotal` or `Aggregate`
 - the file is an `.xls` or `.ods` file that does not show whether a filter hides the rows
 
 ---

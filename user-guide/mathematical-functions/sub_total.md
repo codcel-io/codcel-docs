@@ -87,6 +87,9 @@ Excel's rules:
 - When Codcel cannot tell which rows to leave out, it counts them all and warns with
   [T45](../error-codes.md#t45-a-total-may-count-rows-that-excel-leaves-out).
 
+Converted VBA that calls `WorksheetFunction.Subtotal` or `WorksheetFunction.Aggregate` follows the same rules, for ranges
+passed to the function and for ranges it reaches itself, such as `Worksheets("Data").Range("B2:B7")`.
+
 If the rows to count depend on an input, use `SUMIFS`, `COUNTIFS` or `AVERAGEIFS` with a cell for the condition.
 
 > **Tip**: Use `SUBTOTAL` for flexible aggregation functions in dynamic datasets, especially when working with filters
