@@ -79,16 +79,19 @@ specified values.
 - **Formula:** `AGGREGATE(function_num, options, ref1, [ref2], ...)`
   - `function_num` is the number corresponding to the aggregate function (e.g., 1 for AVERAGE, 2 for COUNT).
   - `options` is a number that determines which values to ignore:
-    - `0` – No values are ignored.
-    - `1` – Ignores hidden rows, errors, and nested SUBTOTAL or AGGREGATE functions.
-    - `2` – Ignores hidden rows only.
-    - `3` – Ignores errors only.
-    - `4` – Ignores hidden rows and errors.
+    - `0` – Ignores nested SUBTOTAL and AGGREGATE functions.
+    - `1` – Ignores hidden rows and nested SUBTOTAL and AGGREGATE functions.
+    - `2` – Ignores errors and nested SUBTOTAL and AGGREGATE functions.
+    - `3` – Ignores hidden rows, errors, and nested SUBTOTAL and AGGREGATE functions.
+    - `4` – No values are ignored.
+    - `5` – Ignores hidden rows only.
+    - `6` – Ignores errors only.
+    - `7` – Ignores hidden rows and errors.
   - `ref1`, `ref2`, ... are the ranges of data for computation.
 
 - **Example Usage:**
-  - `=AGGREGATE(1, 4, A1:A10)` returns the average of the range `A1:A10`, ignoring hidden rows and errors.
-  - `=AGGREGATE(9, 2, A1:A10)` returns the sum of the range `A1:A10`, ignoring hidden rows.
+  - `=AGGREGATE(1, 7, A1:A10)` returns the average of the range `A1:A10`, ignoring hidden rows and errors.
+  - `=AGGREGATE(9, 5, A1:A10)` returns the sum of the range `A1:A10`, ignoring hidden rows.
 
 
 ### [ARABIC](./mathematical-functions/arabic.md)
@@ -815,14 +818,14 @@ Returns a subtotal in a list or database.
 
 - **Formula:** SUBTOTAL(function_num, ref1, [ref2], ...)
   - **function_num** specifies the type of subtotal to be performed (e.g., AVERAGE, COUNT, SUM, etc.).
-    - Values 1-11 include hidden rows.
-    - Values 101-111 ignore hidden rows.
+    - Values 1-11 include rows hidden by hand, but not the hidden rows of a sheet with an active filter.
+    - Values 101-111 ignore all hidden rows.
   - **ref1, ref2, ...** are the ranges or references on which the calculation is performed.
 
 - **Example Usage:**
-  - =SUBTOTAL(9, A1:A10) returns the sum of the range A1:A10, including hidden rows.
+  - =SUBTOTAL(9, A1:A10) returns the sum of the range A1:A10, including rows hidden by hand.
   - =SUBTOTAL(109, A1:A10) returns the sum of the range A1:A10, excluding hidden rows.
-  - =SUBTOTAL(1, A1:A10) calculates the average of the range A1:A10, including hidden rows.
+  - =SUBTOTAL(1, A1:A10) calculates the average of the range A1:A10, including rows hidden by hand.
 
 ### [SUM](./mathematical-functions/sum.md)
 Adds all the numbers in a range of cells.

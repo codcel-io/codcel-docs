@@ -50,6 +50,19 @@ An out-of-range `ignore` value is also accepted silently and treated as `0`, whe
 
 See [TOCOL](../lookup-and-reference-functions/tocol.md) and [TOROW](../lookup-and-reference-functions/torow.md).
 
+### SUBTOTAL / AGGREGATE
+
+Excel leaves out the rows that are hidden now. Codcel leaves out those that were hidden when the workbook was saved, and
+warns with [T44](../error-codes.md#t44-hidden-rows-left-out-of-a-total). Where it cannot tell which cells to leave out, it
+counts them all and warns with [T45](../error-codes.md#t45-a-total-may-count-rows-that-excel-leaves-out).
+
+Converted VBA that calls `WorksheetFunction.Subtotal` or `WorksheetFunction.Aggregate` always counts hidden rows and nested
+totals, without a warning.
+
+**Workaround:** use `SUMIFS`, `COUNTIFS` or `AVERAGEIFS` with a cell for the condition.
+
+See [SUBTOTAL](../mathematical-functions/sub_total.md) and [AGGREGATE](../mathematical-functions/aggregate.md).
+
 ---
 
 ## Non-Deterministic Functions

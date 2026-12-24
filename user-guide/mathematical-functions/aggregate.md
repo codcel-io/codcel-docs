@@ -25,22 +25,30 @@ errors, or other data exclusions.
 
 ### Key Options:
 
-1. **0** – Ignore all hidden rows, errors, nested subtotals, and aggregations.
-2. **1** – Ignore hidden rows only.
-3. **2** – Ignore errors only.
-4. **3** – Ignore hidden rows and errors.
-5. Other options up to **7** allow further customization for different use cases.
+| Option | Hidden rows | Errors  | Nested `SUBTOTAL` and `AGGREGATE` |
+|--------|-------------|---------|-----------------------------------|
+| `0`    | Counted     | Counted | Ignored                           |
+| `1`    | Ignored     | Counted | Ignored                           |
+| `2`    | Counted     | Ignored | Ignored                           |
+| `3`    | Ignored     | Ignored | Ignored                           |
+| `4`    | Counted     | Counted | Counted                           |
+| `5`    | Ignored     | Counted | Counted                           |
+| `6`    | Counted     | Ignored | Counted                           |
+| `7`    | Ignored     | Ignored | Counted                           |
+
+Where errors are counted, an error in the range is the result. Rows hidden by a filter are hidden rows like any other, so
+options 0, 2, 4 and 6 count them.
 
 ### Examples:
 
 1. `=AGGREGATE(1, 3, A1:A10)`  
-   This calculates the average (function number 1) of the range `A1:A10`, while ignoring all hidden rows and errors.
+   This calculates the average (function number 1) of the range `A1:A10`, while ignoring hidden rows, errors and nested totals.
 
 2. `=AGGREGATE(9, 1, B1:B20)`  
-   This calculates the sum (function number 9) of the range `B1:B20`, while ignoring hidden rows only.
+   This calculates the sum (function number 9) of the range `B1:B20`, while ignoring hidden rows and nested totals.
 
 3. `=AGGREGATE(4, 2, C1:C15)`  
-   This finds the maximum value of the range `C1:C15`, while ignoring errors.
+   This finds the maximum value of the range `C1:C15`, while ignoring errors and nested totals.
 
 ### Supported Function Numbers:
 
@@ -60,6 +68,12 @@ Below is a list of the supported aggregation types and their corresponding `func
 | 10               | VAR.S            |
 | 11               | VAR.P            |
 | 12–19            | Additional functions for large/small data operations. |
+
+### Hidden Rows in Codcel
+
+Codcel leaves out the rows that were hidden when the workbook was saved, as for
+[SUBTOTAL](./sub_total.md#hidden-rows-in-codcel). As in Excel, this is only for a range of cells: a calculated array such
+as `A1:A10*1` counts its hidden rows.
 
 ### Notes:
 

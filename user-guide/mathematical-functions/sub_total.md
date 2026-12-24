@@ -27,8 +27,8 @@ SUBTOTAL(function_num, range1, [range2], ...)
 
 - **function_num**: A number that specifies the type of calculation to perform. The function number also determines
   whether the hidden rows are included or ignored:
-    - Numbers `1–11`: Includes both hidden and visible rows.
-    - Numbers `101–111`: Excludes manually hidden rows and considers only visible rows.
+    - Numbers `1–11`: Includes rows hidden by hand. When the sheet has an active filter, all its hidden rows are left out.
+    - Numbers `101–111`: Leaves out all hidden rows.
 - **range1**: The first data range for the calculation.
 - **[range2], ...** (optional): Additional ranges to include in the calculation.
 
@@ -51,8 +51,8 @@ SUBTOTAL(function_num, range1, [range2], ...)
 ### Examples:
 
 1. `=SUBTOTAL(9, A1:A10)`  
-   Calculates the sum (`function_num = 9`) of all values in the range `A1:A10`, including hidden rows.  
-   **Result**: Total of all values, hidden or visible.
+   Calculates the sum (`function_num = 9`) of all values in the range `A1:A10`, including rows hidden by hand.  
+   **Result**: Total of all values, hidden or visible, when no filter is active.
 
 2. `=SUBTOTAL(109, A1:A10)`  
    Calculates the sum (`function_num = 109`) of all **visible values** in the range `A1:A10`. Hidden rows are ignored.  
@@ -73,7 +73,21 @@ SUBTOTAL(function_num, range1, [range2], ...)
 - The function is superior to basic functions like `SUM` or `AVERAGE` when managing filtered datasets as it ensures
   accurate calculations reflecting the data's visibility.
 
-> There is currently no implementation of HIDDEN ROWS in Codcel.
+- Cells whose own formula has a `SUBTOTAL` or an `AGGREGATE` are left out, so a grand total does not count subtotals twice.
+
+### Hidden Rows in Codcel
+
+Generated code has no worksheet, so Codcel uses the rows that were hidden when the workbook was saved. It follows
+Excel's rules:
+
+- Rows hidden by hand, by a filter, by a collapsed group or by a height of 0 are all hidden rows. Hidden columns make no
+  difference.
+- The rows stay left out whatever the inputs are. Codcel warns of this with
+  [T44](../error-codes.md#t44-hidden-rows-left-out-of-a-total).
+- When Codcel cannot tell which rows to leave out, it counts them all and warns with
+  [T45](../error-codes.md#t45-a-total-may-count-rows-that-excel-leaves-out).
+
+If the rows to count depend on an input, use `SUMIFS`, `COUNTIFS` or `AVERAGEIFS` with a cell for the condition.
 
 > **Tip**: Use `SUBTOTAL` for flexible aggregation functions in dynamic datasets, especially when working with filters
 or hidden rows.
