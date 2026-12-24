@@ -50,6 +50,8 @@ These need Excel, Windows, files or a user. Generated code has none of them.
 | UserForms | The form's name | Make the values inputs |
 | `Decimal` | `the type Decimal` | `Double` or `Currency` |
 | `Me` outside a class, `AddressOf` | `Me` | |
+| Passing a module-level array's element, or another object's field, `ByRef` to a procedure that changes it and also uses that array or field by name | `items passed ByRef to a procedure that changes it and also uses items by name` | Copy it to a local variable, pass that, and copy it back |
+| `Application` or `WorksheetFunction` used as a value: `wf Is Nothing`, or passed to a procedure | Names what was used | Call its functions directly. `Set wf = WorksheetFunction` and `With WorksheetFunction` are fine |
 | `LSet` of a user-defined type | `LSet of a user-defined type …` | Copy the fields |
 | `Err.HelpFile`, `Err.HelpContext`, `Err.LastDllError` | `Err.HelpFile` | `Err.Number`, `Err.Description` and `Err.Source` |
 
@@ -74,6 +76,9 @@ The [121 supported functions](./functions.md) are the complete list. These are *
 |---|---|
 | `r.Text`, `r.NumberFormat`, `r.Formula`, `r.HasFormula` | `r.Value`, with `Format` for text |
 | `r.Find(…)` | `Application.Match(…)` |
+| `Range("Table1")`, `Range("Table1[Rate]")` | Pass the table's range from the formula |
+| `Range("A1,C1")` (several areas) | Read each area on its own |
+| `Range("Rolling")`, when the name is a formula (`OFFSET(…)`), a constant or in another workbook | Pass the range from the formula |
 | `r.SpecialCells` | Pass the range from the formula |
 | `ws.ListObjects(…)` | Pass the table's range from the formula |
 | `Sheet1.Range("A1")` (a sheet's code name) in a workbook whose code names can't be read | `Worksheets("Sheet1").Range("A1")` |

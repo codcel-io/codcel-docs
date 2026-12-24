@@ -218,12 +218,17 @@ Examples:
 | `en-GB` | `.` | `,` | `£` |
 | `de-DE` | `,` | `.` | `€` |
 | `de-CH` | `.` | `'` | `CHF` |
-| `fr-FR` | `,` | ` ` (space) | `€` |
+| `fr-FR` | `,` | ` ` (narrow no-break space) | `€` |
+| `pt-PT` | `,` | ` ` (no-break space) | `€` |
+| `de-AT` | `,` | ` ` (no-break space) | `€` |
+| `en-ZA` | `,` | ` ` (no-break space) | `R` |
 | `pt-BR` | `,` | `.` | `R$` |
 | `es-MX` | `.` | `,` | `$` |
 | `es-PE` | `.` | `,` | `S/` |
 | `sr-RS` | `,` | `.` | `RSD` |
 | `ja-JP` | `.` | `,` | `¥` |
+
+The separators of France, Portugal, Austria and South Africa are those of Excel for Windows since version 0.2.2. The thousands separator is a no-break space, as in Excel, so comparing the text with one that has an ordinary space finds a difference. Text typed with an ordinary space is still read as a number where Excel functions remove the thousands separator, such as `NUMBERVALUE`. For South Africa, `TEXT` format codes use the decimal comma too: `# ##0,00`, not `#,##0.00`.
 
 When you generate a project with a `--locale` that Codcel has no complete data for, it shows warning [T39](./error-codes.md#t39-the-locale-is-not-fully-supported) with the settings it uses instead. There is no warning when a caller asks for such a locale at run time.
 

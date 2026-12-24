@@ -55,6 +55,10 @@ This formula filters the range `A1:B10` for rows where the sales amount in colum
 - The `FILTER` function is available in Excel for Microsoft 365, Excel for Microsoft 365 for Mac, and Excel for the web.
 - Ensure that the `include` argument array dimensions match the `array` dimensions to avoid dimension mismatch errors.
 - The `FILTER` function can handle arrays that result from other functions or formulas, making it highly versatile in complex data analysis tasks.
+- The `array` and the `include` ranges can contain formulas, also when the result is totalled, sorted or made distinct, as in `=SUM(FILTER(A2:A100, B2:B100="Paid"))`.
+- A column can mix numbers, text and `TRUE`/`FALSE`. In the `array`, each value keeps its type. In the `include` condition, such as `B2:B100>5`, cells are compared as in Excel: any number is less than any text, and any text is less than `FALSE` and `TRUE`. So `B2:B100>5` keeps the rows with text too, and the text `"7"` is not equal to the number 7.
+- In [CRUD tables](../crud-tables.md) and `T_` sheets a text that looks like a number counts as that number in a condition, if the column also has numbers. There, the text `"7"` is equal to 7. Keep such texts in a column of their own.
+- The `include` condition can calculate: `B2:B100>H2*1000` and `B2:B100*2>H2` both work.
 
 ## Supported include
 

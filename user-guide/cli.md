@@ -385,13 +385,13 @@ codcel generate model.xlsx --locale de-DE
 ```
 
 That yields `,` decimal, `.` thousands, `€`, language `de` and region `DE`. The four individual
-options still override it **where they were given a non-default value**, so
-`--locale de-DE --currency-symbol CHF` is German conventions with a Swiss franc.
+options still override it, so `--locale de-DE --currency-symbol CHF` is German conventions with a
+Swiss franc, and `--locale en-ZA --decimal-separator .` is South African conventions with a decimal
+point. The two separators must differ: for Germany with a decimal point, also set
+`--thousands-separator ,`.
 
-The corollary is that an individual option cannot force a value that happens to equal its own
-default: `--locale de-DE --decimal-separator .` still yields `,`, because an option left at its
-default is indistinguishable from one that was never passed. Use `--locale en` and set the others
-explicitly if that is what you want.
+In `codcel.toml` and the desktop app, a setting that equals its default does not override the locale,
+because the file lists every setting whether you changed it or not. Use the command-line option for that.
 
 `--timezone` is deliberately **not** derived from `--locale`. A locale is not a timezone: the
 United States spans six zones under `en-US`, and Spain and the Canaries share `es-ES` an hour apart.

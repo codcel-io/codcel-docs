@@ -44,4 +44,4 @@ Introduced in Excel for Microsoft 365 and Excel 2019, `XLOOKUP` is a powerful fu
 
 > **Note**: `XLOOKUP` is available in Excel for Microsoft 365 and Excel 2019 onwards. It's not available in earlier versions of Excel.
 
-> **Note**: The lookup_array must not contain functions.  If it does the lookup will not work correctly.
+> **Note**: The `lookup_array` can contain formulas. Codcel then calculates all of its cells and searches the results, so in a long column of formulas a lookup takes longer than in a column of typed values.

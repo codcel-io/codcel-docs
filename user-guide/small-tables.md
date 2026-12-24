@@ -28,6 +28,8 @@ The following [VLOOKUP](./table-functions/vlookup.md):
 will find the row **C3** and calculate it. So the result of this lookup will be **30**, which is the sum of 20 and 10.
 As shown, a function can even contain input values.
 
+A whole column, such as `A:A`, goes down to the last used row, and formula cells count as used. So `=SUM(A:A)` also adds the results of formulas under the last typed value. Every formula in the column is calculated for such a total, once per calculation.
+
 The tables can be placed anywhere, as they are indicated by the range. In this example: **A2:C5**.
 
 > **Note:** If functions and input values are not needed in the small table, and the limitations of the large table are not an issue, it is always better to use a large table, even if the table is small.

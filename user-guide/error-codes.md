@@ -212,6 +212,30 @@ These codes appear when generating code for a specific output target:
 
 ---
 
+### T42 - A lookup in cells that are not in the table
+
+**Type:** Warning
+
+**Message:** {function} cannot use this part of a table
+
+**Fix:** The generated function gives an error with this message. In a CRUD table, use only columns that have a value in the first row under the headings: the others are not in the table. `XLOOKUP` and `LOOKUP` along a row also cannot use the headings and the rows below them in one range, in a CRUD table or a `T_` sheet; down a column they can, and so can `VLOOKUP`, `INDEX`, `MATCH`, `XMATCH` and `HLOOKUP`.
+
+**Message:** LOOKUP needs a result range as long as the range it searches
+
+**Fix:** Give both ranges the same rows.
+
+---
+
+### T43 - Rows of a CRUD table paired with other cells
+
+**Type:** Warning
+
+**Message:** {function} at {cell} pairs the rows of a CRUD table with a range outside it
+
+**Fix:** Use columns of the CRUD table for every range of the function. Excel gives `#VALUE!` once the table has another number of rows than the other range. So does the generated code for `SUMIFS`, `COUNTIFS`, `AVERAGEIFS`, `MAXIFS` and `MINIFS`; for other functions it pairs the rows in order, or gives an error. See [Formulas That Read a CRUD Table](./crud-tables.md#formulas-that-read-a-crud-table).
+
+---
+
 ## Common Loader Codes (L)
 
 ### L36 - VBA project could not be read

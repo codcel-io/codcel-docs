@@ -34,8 +34,14 @@ The following [VLOOKUP](./table-functions/vlookup.md):
 
 will return the value "Lisbon".
 
-> **Note:** In this example the **table array** range in the **VLOOKUP** of **A1:D4** will be ignored. The whole table is always used.
+> **Note:** A range that has every row of the sheet, such as **A1:D4** here, means the whole table, however many rows the table gets from a file. A range with only some of the rows, such as **A2:D3**, means just those rows, as in Excel.
 
-Because the whole table is always used, a whole-column range such as `T_Addresses!A:D` is a convenient way to write the lookup: Excel then also sees every row, however long the table grows.
+A range that goes on after the last row, such as **A2:A100** for a table with 60 rows, has the blank cells there too, as in Excel: `=COUNTBLANK(T_Addresses!A2:A100)` counts them. If the table gets more rows from a file, they take the place of the blank ones. `COUNTIF`, `COUNTIFS` and `COUNTBLANK` also count the blank cells of a whole column, but other functions read a whole column only up to its last row.
+
+A whole-column range such as `T_Addresses!A:D` is a convenient way to write the lookup: Excel then also sees every row, however long the table grows.
+
+The headings count as cells of a range that starts at row 1 or has whole columns, as in Excel: `=COUNTA(T_Addresses!A:A)` includes the heading, and `SUM` skips it because it is text. `FILTER` tests the headings too, and Excel treats text as greater than any number, so `=FILTER(T_Sales!A:B; T_Sales!B:B>10)` also returns the headings when column B has a text heading. Start the range at row 2 to leave them out.
+
+A whole-row range such as `T_Addresses!1:1` works too, for example to find a column by its heading: `=MATCH("Town"; T_Addresses!1:1; 0)` returns 3. Whole rows also work on ordinary sheets, where they are read as far as the last used column.
 
 Each column keeps its Excel type. A column of text cells stays text even when the values look like numbers (for example product codes such as `25510100`), so, as in Excel, looking it up with a number does not match; look it up with text.

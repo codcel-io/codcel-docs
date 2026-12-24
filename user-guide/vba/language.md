@@ -56,6 +56,7 @@ Type suffixes (`x%`, `x&`, `x^`, `x!`, `x#`, `x@`, `x$`) work in names and numbe
 - **Fixed and dynamic arrays**, of several dimensions and with any lower bound: `Dim a(1 To 3, 0 To 5) As Double`.
 - **Arrays of any type**, including objects, classes and fixed-length strings: `Dim parts(3) As Range`.
 - **`ReDim` and `ReDim Preserve`.** With `Preserve`, only the last dimension's upper bound can change; anything else is error 9.
+- **An array inside a user-defined type** can be used the same way: `ReDim p.Values(1 To n)`, `Erase p.Values`.
 - **`Erase`** resets a fixed array and empties a dynamic one.
 - **Assigning an array copies it.**
 - **An index out of bounds** is error 9. A fractional index rounds halves to even.

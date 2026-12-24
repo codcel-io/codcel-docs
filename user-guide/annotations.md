@@ -63,6 +63,15 @@ Marks a cell as a **required** input parameter. The caller must always provide a
 
 When the generated code runs, the caller must supply values for `interest_rate` and `loan_amount`. The values in cells B1 and B2 (0.05 and 250000) are used during code generation to verify that calculations produce the expected results.
 
+#### Range Inputs
+
+An input can be a range: `*I*A5:B25*Survey`. The caller supplies a list for one row or column, or a grid of rows and columns otherwise. `*ID*` and `*IX*` accept a range too.
+
+Every formula that reads the range, or any cell in it, uses the caller's values. This includes `FILTER`, lookups, and the conditions of functions such as `SUMIFS`.
+
+- The range keeps the size it has in the workbook. Cells the caller does not supply are blank, and rows or columns beyond the range are not read.
+- In a range of numbers, a cell that is blank in the workbook appears as 0 in the generated tests.
+
 ---
 
 ### `*ID*` -- Input with Default Value

@@ -32,8 +32,10 @@ There are two forms of the `LOOKUP` function:
 ### Examples:
 
 1. Vector form: Assuming `A1:A4` contains `{1, 2, 3, 4}` and `B1:B4` contains `{"A", "B", "C", "D"}`, the formula `=LOOKUP(3, A1:A4, B1:B4)` would return `"C"`.
-2. Array form: Given the same ranges, the formula `=LOOKUP(3, A1:B4)` would return `3` because `LOOKUP` in array form returns a value from the same row but the last column of the array.
+2. Array form: Given the same ranges, the formula `=LOOKUP(3, A1:B4)` would return `"C"` because `LOOKUP` in array form returns a value from the same row but the last column of the array.
 
 > **Note**: Where an array is used: {"A", "B", "C", "D"} then this does not create a table, but instead is put in memory. This is compatible with WASM.
 
 > **Note**: The `LOOKUP` function will return the largest value less than or equal to `lookup_value` if an exact match is not found. This is why it is important that `lookup_vector` is sorted in ascending order for the vector form. If `lookup_value` is smaller than the smallest value in `lookup_vector`, the `LOOKUP` function will return an error.
+
+> **Note**: A range that is not sorted gives Excel's result too. `=MATCH(1E+99, B2:B100)` finds the last number and `=LOOKUP(2, 1/(A2:A100<>""), A2:A100)` the last cell that is not empty. The exception is a [CRUD table](../crud-tables.md), where Codcel finds the nearest value, as if the rows were sorted.

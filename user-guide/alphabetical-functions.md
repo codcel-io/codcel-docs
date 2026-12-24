@@ -1473,7 +1473,7 @@ Below is an alphabetical list of all Excel functions documented in this user gui
   Returns the internal rate of return for a schedule of cash flows that occur at irregular intervals.
 
 - [XLOOKUP](table-functions/xlookup.md)
-  > **Note**: The lookup_array must not contain functions.
+  > **Note**: The lookup_array can contain formulas. Codcel then calculates all of its cells and searches the results.
 
 - [XMATCH](table-functions/xmatch.md)
   The `XMATCH` function searches for a specified item in an array or range of cells, and then returns the relative position of that item.

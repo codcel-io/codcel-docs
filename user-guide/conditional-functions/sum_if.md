@@ -26,6 +26,6 @@ The `SUMIF` function in Excel sums the values in a range that meet specified cri
 
 ### Usage Notes:
 - `SUMIF` can be used for basic conditions, such as summing values that are greater than, less than, equal to, or not equal to a specified value.
-- It's important to ensure that `range` and `sum_range` are of the same size and shape, otherwise, the function may return unexpected results.
+- `sum_range` takes the size of `range`, from its first cell: `=SUMIF(A1:A10, ">20", B1)` sums cells of `B1:B10`.
 
 > **Note**: For more complex conditions involving multiple criteria, the `SUMIFS` function (which handles multiple criteria) can be used.

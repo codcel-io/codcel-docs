@@ -36,8 +36,8 @@ aggregating data when you have more than one condition to meet.
 
 ### Usage Notes:
 
-- All ranges (`sum_range`, `criteria_range1`, `criteria_range2`, etc.) must have the **same size and shape**, or Excel
-  will return an error.
+- All ranges (`sum_range`, `criteria_range1`, `criteria_range2`, etc.) must have the **same size and shape**, or the
+  result is `#VALUE!`. Whole columns (`A:A`) always have the same size.
 - The function works with **logical conditions** (e.g., `>`, `<`, `=`) and supports wildcards (`*` and `?`) for text
   conditions.
     - `*` matches any sequence of characters.

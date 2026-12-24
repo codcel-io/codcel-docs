@@ -37,6 +37,6 @@ The `HLOOKUP` function in Excel is used for horizontal lookup. It searches for a
 
 > **Note**: `HLOOKUP` is less commonly used than `VLOOKUP`, which performs a vertical search. For more complex lookups, or when dealing with unsorted data, consider using the `INDEX` and `MATCH` functions together, or the newer `XLOOKUP` function in Excel 365 and Excel 2019.
 
-> **Note**: When range_lookup is TRUE, Codcel will automatically order the first row in your table_array in ascending order.  This may give different results to Excel, if the table is not ordered correctly in Excel.
+> **Note**: A row that is not sorted gives Excel's result too.
 
 > **Note**: The first row must not contain functions, if it does the search may not work correctly.

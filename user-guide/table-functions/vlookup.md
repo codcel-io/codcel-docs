@@ -31,6 +31,6 @@ The `VLOOKUP` function in Excel is used to search for a value in the first colum
 
 It's important to note that `VLOOKUP` is case-insensitive and will only search for values in the first column of the specified table_array.
 
-> **Note**: When range_lookup is TRUE, Codcel will automatically order the first column in your table_array in ascending order.  This may give different results to Excel, if the table is not ordered correctly in Excel.
+> **Note**: A range that is not sorted gives Excel's result too. `=MATCH(1E+99, B2:B100)` finds the last number and `=LOOKUP(2, 1/(A2:A100<>""), A2:A100)` the last cell that is not empty. The exception is a [CRUD table](../crud-tables.md), where Codcel finds the nearest value, as if the rows were sorted.
 
-> **Note**: The first column must not contain functions, if it does the search may not work correctly.
+> **Note**: The first column can contain formulas. Codcel then calculates all of its cells and searches the results.

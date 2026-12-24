@@ -16,7 +16,7 @@ Converted VBA is meant to give the results Excel gives. This page covers how tha
 
 ## How it is checked
 
-**By Codcel.** The converter is tested with more than 4,500 calls to VBA functions, in 57 workbooks calculated and saved by Excel for Windows. They cover arithmetic, conversions, rounding, text, dates, arrays, ranges, errors, dictionaries, class modules, regular expressions, financial functions and the worksheet functions. The few that differ are [listed below](#known-differences).
+**By Codcel.** The converter is tested with more than 5,400 calls to VBA functions, in 67 workbooks calculated and saved by Excel for Windows. They cover arithmetic, conversions, rounding, text, dates, arrays, ranges, errors, dictionaries, class modules, regular expressions, financial functions and the worksheet functions. The few that differ are [listed below](#known-differences).
 
 **In your project.** Codcel writes a test for each cell whose formula is just a call to a VBA function, such as `=PremiumRate(B2, B3)`. Each test compares the Rust with the value Excel saved:
 
@@ -47,7 +47,17 @@ Two cases to know about:
 - If a function changes the separators itself, for example `Replace(CStr(x), ",", ".")`, its text is returned as the VBA made it.
 - If one cell's text result is read as a number or date by the VBA of another cell, it can be misread when the caller's locale is not the workbook's. Pass the number or date itself between cells, and turn it into text last.
 
-Codcel's own checks against Excel use English (United Kingdom) settings. If your VBA reads or writes text in another locale, check those results.
+Codcel's checks against Excel cover numbers and dates in text for the United Kingdom, Germany, France, Portugal, Austria, South Africa and Mexico. These differences are known:
+
+| What | Difference |
+|---|---|
+| Short month and day names (`mmm`, `ddd`) | Codcel uses the first three letters: `jan` in French, where Excel gives `janv` |
+| `Format(d, "Medium Time")`, and times in Mexico | Codcel writes `AM` and `PM`. Excel writes the locale's own text, such as `p. m.`, or nothing |
+| `Format(d, "Medium Date")` in German, `"Long Date"` in Portuguese | Excel gives `05. Jan. 24` and `5 de janeiro de 2024`. Codcel gives `05-Jan-24`, and adds the day's name in Portuguese |
+
+As in Excel, text is read by the rules of its locale only: `CDate("5 January 2024")` is an error in German, and `CDate("1,5")` is 1 May of the current year everywhere.
+
+If your VBA reads or writes text in another locale, check those results.
 
 ## Values kept between calls
 
@@ -55,7 +65,11 @@ Module-level and `Static` variables keep their values for the life of the progra
 
 Calls of these functions run one at a time, as in Excel, so one request can't change the values while another request's call is running. Other functions run at the same time as each other.
 
-A cache that is filled once and then only read is fine. If a result depends on what ran before, pass the value as an argument instead. Codcel reports these functions in warning [T37](../error-codes.md#t37-a-converted-vba-function-keeps-values-between-calls).
+A cache that is filled once and then only read is fine when it is filled from constants, such as a table of rates. **Don't fill one from [inputs](../inputs-outputs.md), or from formulas that depend on them**: it keeps the values of the first calculation, so later calculations, and other users of a server, get results for someone else's inputs. In Excel the same cache is out of date until the workbook is reopened.
+
+When a function has to [run again](./objects.md#reading-cells-the-formula-doesnt-pass) because it read a formula cell, the values it changed are first put back, so a counter goes up once per call and a cache isn't left half filled.
+
+If a result depends on what ran before, pass the value as an argument instead. Codcel reports these functions in warning [T37](../error-codes.md#t37-a-converted-vba-function-keeps-values-between-calls).
 
 ## Functions that change every time
 

@@ -57,7 +57,8 @@ Reading a range without a member gives its value: `x = r` and `r + 1` work.
 | `ActiveSheet` | The sheet of the cell that calls the function |
 | `ws.Range("B2")`, `ws.Range("B2:C5")`, `ws.Range(first, last)` | Cells |
 | `ws.Range("A:A")`, `ws.Range("2:3")` | Whole columns and rows |
-| `ws.Range("Rates")` | A named range, for the workbook or for one sheet. The name must refer to cells |
+| `ws.Range("Rates")` | A named range, for the workbook or for one sheet. The name must refer to one block of cells |
+| `Range("Rates!B2")`, `Range("'My Rates'!B2:C5")` | Cells of the sheet named in the text |
 | `ws.Cells(row, column)`, `ws.Cells(i)` | A cell |
 | `ws.Rows.Count`, `ws.Columns.Count` | 1,048,576 and 16,384 |
 | `ws.Name` | The sheet's name |
@@ -93,7 +94,7 @@ A function can read cells that its formula doesn't pass, for example with `r.Off
 Error 1004 shows as `#VALUE!` unless the VBA handles it.
 
 !!! note "A function may run more than once"
-    When a function reads a formula cell, the generated code calculates that cell and then runs the function again. This only matters for a function that [keeps values between calls](./differences.md#values-kept-between-calls).
+    When a function reads a formula cell, the generated code calculates that cell and then runs the function again. Anything the first run changed in [module-level and `Static` variables](./differences.md#values-kept-between-calls) is put back first.
 
 ## Application
 
@@ -103,6 +104,8 @@ Error 1004 shows as `#VALUE!` unless the VBA handles it.
 | `Application.ActiveSheet` | The sheet of that cell |
 | `Application.Volatile` | Accepted, and does nothing: every calculation calls the function |
 | `Application.WorksheetFunction.X`, `Application.X` | See [Worksheet Functions in VBA](./worksheet-functions.md) |
+| `With WorksheetFunction`, `With Application` | `.Sum(r)` inside it works |
+| `Set wf = Application.WorksheetFunction`, `Set app = Application` | The variable can be `As WorksheetFunction`, `As Application`, `As Object` or `As Variant`. It must be local and hold nothing else |
 
 ## Dictionary
 

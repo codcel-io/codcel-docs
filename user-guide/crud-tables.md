@@ -231,6 +231,41 @@ Example:
 
 ---
 
+## Formulas That Read a CRUD Table
+
+The rows of a CRUD table are in the database, so the result of a formula that reads them changes when rows are added, updated or deleted. A sum gets larger when you add a row with a positive number.
+
+The result is Excel's as long as the database has the same rows as the workbook. With `*I*` in the table's mark, that is so when the table is created on the first call. Without `*I*` the table starts empty, and a total starts as that of an empty table: `SUM` is 0 and `AVERAGE` is `#DIV/0!`.
+
+For a table in `Data!A1:E5`, with its headings in row 1:
+
+| The formula has | It reads |
+|---|---|
+| All of the rows: `B2:B5`, `B1:B5`, `B:B` | Every row in the database, also those that were added |
+| All of the rows and blank cells under them: `B2:B100` | The same |
+| Some of the rows: `B3:B4`, `3:3` | The rows at those positions. The range does not grow |
+| An `OFFSET` | The rows at those positions, in the size the formula gives |
+| Only headings: `B1:E1` | The workbook's text |
+| Cells beside the table too: `A1:K5`, `3:3` | The rows in the database, with the sheet's other cells beside them. Rows that were added come after the table's last one |
+| One cell: `=Data!B2*2` | The workbook's value. It does not change with the database |
+
+A formula with one cell of the table can therefore disagree with a total of the same table. Use `INDEX(Data!B2:B5,1)` to read the cell from the database.
+
+**Row positions.** PostgreSQL does not keep rows in a fixed order, and an update can move a row. "Some of the rows", `OFFSET` and `INDEX` by row number can then read another row. Look a row up by its value instead.
+
+**Nearest value.** `VLOOKUP`, `MATCH` and `LOOKUP` without an exact match find the nearest value down the table's rows, whatever order they are in. That is Excel's result when the column is sorted. When it is not, Excel's result depends on the order of the rows, which the database does not keep.
+
+**Ranges of the same size.** `SUMIFS(Other!K2:K5, Data!A2:A5, "x")` pairs the rows of the table with cells that are not in it. Excel gives `#VALUE!` once the two have a different number of rows. So does the generated code for `SUMIFS`, `COUNTIFS`, `AVERAGEIFS`, `MAXIFS` and `MINIFS`. For `SUMPRODUCT`, `FILTER` and `XLOOKUP` it pairs them in order, or gives an error. An empty table counts as one blank row. Codcel warns about these formulas ([T43](./error-codes.md)). Use columns of the CRUD table for every range.
+
+### Generated Tests
+
+The generated tests expect Excel's values, so they need a table with the workbook's rows:
+
+- Without `*I*`, there are no value tests for outputs that read the table.
+- With `*I*`, the Rust test of the add function deletes its row again. The tests in the other languages do not, so if the table has an add function they leave out the outputs that read all of its rows.
+
+---
+
 ## Searching Data
 
 Each row in a CRUD table automatically receives a **Codcel ID**, a unique UUID that identifies that record inside the database.
