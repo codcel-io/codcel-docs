@@ -65,23 +65,37 @@ A call blocks until the macro ends. From async code, use your runtime's `spawn_b
 ## What a macro can do
 
 - Write values with `.Value`, `.Value2` or the default property, to a cell or a range, from one value or an array. Text becomes a number, a date or a logical where Excel makes it one.
-- Clear cells with `ClearContents`.
+- Clear cells with `Clear` and `ClearContents`.
 - Reach cells by `Range`, `Cells`, `Offset`, computed addresses, named ranges and other sheets.
+- Use `Select`, `Activate`, `Selection`, `ActiveCell` and `Application.Goto`, as recorded macros do. Each sheet starts with the cells that were selected when the workbook was saved.
+- Copy cells with `Copy`, `Paste` and `PasteSpecial`, including `Transpose`, `SkipBlanks` and `Operation`.
+- Fill cells with `FillDown`, `FillRight`, `FillUp`, `FillLeft` and `AutoFill`.
+- Sort with `Range.Sort` or a sheet's `Sort` object, and call `RemoveDuplicates`.
+- Merge and unmerge cells.
 - Read a formula cell after a write. It is calculated from the cells as they are at that moment.
 - Overwrite a formula with a value.
-- Activate a sheet.
 
 All the [VBA that works in functions](./language.md) works in macros too.
+
+### Formulas that are copied, filled or sorted
+
+The formulas are built into the generated code, so a macro can't make new ones. It can put a formula in a cell that had the same formula when the workbook was saved, comparing relative references: `=A2*2` in B2 is the same as `=A3*2` in B3. So a macro that clears a column and fills its formulas down again works, and one that fills them further down stops with error 1004. `PasteSpecial Paste:=xlPasteValues` always works.
+
+Macros that move cells need an `.xlsx` or `.xlsm` workbook, because Codcel doesn't read this from the other formats.
+
+### Formatting
+
+Statements that only change how cells look are accepted and have no effect on the result: `Interior`, `Font`, `Borders`, `Style`, alignment, column widths, conditional formats, data validation, `PageSetup` and scrolling. Warning [T48](../error-codes.md#t48-a-macro-changes-how-cells-look) names the macros that have them. A number format counts, because it decides what a cell makes of text and which numbers are dates.
 
 ## What is not supported
 
 These macros are not converted, or stop with an error when they get there:
 
-- writing a formula to a cell;
-- inserting or deleting rows, columns or sheets;
-- `ActiveCell` and `Selection` (`Select` itself converts, and does nothing);
-- `Copy`, `PasteSpecial` and `Sort`;
-- `Evaluate` of a formula, and `SpecialCells`;
+- writing a formula to a cell that didn't have it (see [above](#formulas-that-are-copied-filled-or-sorted));
+- inserting or deleting rows, columns or sheets, and copying a sheet;
+- `Cut`, `Replace`, `AutoFilter` and `TextToColumns`;
+- `Evaluate` of a formula, and `SpecialCells` other than `xlLastCell`;
+- reading formats that the macro may have changed, such as borders or page settings;
 - `InputBox`, and `MsgBox` when its answer is used;
 - other workbooks, files, printing, charts, pivot tables and UserForms.
 
@@ -97,4 +111,5 @@ When a formula reads whole columns (`SUM(A:A)`), a macro can add up to 1,000 row
 
 - **Calculation is always automatic.** `Application.Calculation = xlCalculationManual` has no effect: a formula read after a write gives its new value, where Excel gives the old one until it calculates.
 - **Events are not raised.** A write doesn't run `Worksheet_Change`.
-- **Formats** such as colours, fonts and column widths are not in the response. A number format counts, because it decides what a cell makes of text: after `NumberFormat = "@"`, `"007"` stays text.
+- **Formats** such as colours, fonts and column widths are not in the response. A number format counts: after `NumberFormat = "@"`, `"007"` stays text.
+- **Headings.** When `Sort` or `RemoveDuplicates` is told to guess whether a table has headings (`xlGuess`) and every value in its first two rows is text, Excel looks at the formats. Codcel can't, so the macro stops with error 1004. Give `Header:=xlYes` or `xlNo`.

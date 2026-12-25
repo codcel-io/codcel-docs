@@ -156,6 +156,7 @@ If a macro changes cells that an output depends on, do one of these:
 | [T32](./error-codes.md#t32-vba-procedure-cannot-be-called-from-a-cell) | A formula calls a procedure that a cell can't call, or a name that two modules define. |
 | [T33](./error-codes.md#t33-vba-that-codcel-does-not-run) | The workbook has macros or event procedures, which Codcel does not run. |
 | [T47](./error-codes.md#t47-a-macro-was-not-converted-or-cant-use-a-cell) | A macro was not converted, or can't use some of the cells. |
+| [T48](./error-codes.md#t48-a-macro-changes-how-cells-look) | A converted macro changes how cells look, which its result doesn't have. |
 | [T36](./error-codes.md#t36-vba-conversion-needs-credits) | A free run wrote every VBA function as a stub. |
 | [T37](./error-codes.md#t37-a-converted-vba-function-keeps-values-between-calls) | A converted function keeps values between calls. |
 | [T38](./error-codes.md#t38-a-converted-vba-function-reaches-a-statement-that-raises-an-error) | A converted function can reach a DLL call or a write to a cell, which raises a VBA error. |
