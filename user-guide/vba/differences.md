@@ -94,5 +94,20 @@ If a result depends on what ran before, pass the value as an argument instead. C
 | A regular expression that needs more than 50 million steps | Error 28, where Excel stops responding |
 | `ws.UsedRange` | The used cells when the workbook was saved, not as they are now |
 | A cell holding `""` as a constant | Is read as blank, so `IsEmpty` is True |
+| `r.Find` without *LookAt*, *SearchOrder* or *MatchCase* | Excel uses those of the last search. Codcel always uses `xlPart`, `xlByRows` and `False` |
+| `Application.Version` | Always `16.0` |
+| `ThisWorkbook.Name` | The workbook's name when the project was generated |
 
 Worksheet functions called from VBA use the same engine as your formulas, so [Differences](../differences.md) applies to them too.
+
+## Writing to cells
+
+A function called from a cell can't change the workbook. Excel handles each attempt in one of two ways, and converted code does the same:
+
+| Statement | In Excel and in Codcel |
+|---|---|
+| `r.Value = 5`, `r.Formula = "=1"`, `Cells(1, 1) = 5`, `r.Interior.Color = vbRed`, `r.AddComment` | Error 1004. `On Error` can handle it; otherwise the cell shows `#VALUE!` |
+| `r.Font.Bold = True`, `r.NumberFormat = "0.00"`, `r.ColumnWidth = 20`, borders, alignment, `AutoFit`, `Select` | No error, and the function carries on |
+| `Application.ScreenUpdating = False`, `StatusBar`, `EnableEvents`, `DisplayAlerts`, `Calculation`, `Beep` | No error, and the function carries on |
+
+Codcel reports warning [T38](../error-codes.md#t38-a-converted-vba-function-reaches-a-statement-that-raises-an-error) for the first group. Methods that can change what cells hold, such as `ClearContents`, are [not converted](./not-supported.md#cant-run-outside-excel).

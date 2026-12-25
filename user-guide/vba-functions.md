@@ -28,8 +28,8 @@ See LICENSE in the project root.
 | Page | What it answers |
 |---|---|
 | [Language Support](./vba/language.md) | Which types, statements, classes, operators and constants convert |
-| [Built-in Functions](./vba/functions.md) | Each of the 121 built-in functions, with syntax and examples |
-| [Worksheet Functions in VBA](./vba/worksheet-functions.md) | `WorksheetFunction.X` and `Application.X`: the 378 that work, and the 9 that don't |
+| [Built-in Functions](./vba/functions.md) | Each of the 123 built-in functions, with syntax and examples |
+| [Worksheet Functions in VBA](./vba/worksheet-functions.md) | `WorksheetFunction.X` and `Application.X`: the 398 that work, and the 5 that don't |
 | [Ranges and Objects](./vba/objects.md) | `Range`, `Worksheets`, `Application`, `Dictionary`, `Collection`, `RegExp` and `Err` |
 | [What Is Not Supported](./vba/not-supported.md) | What doesn't convert, why, and what to do instead |
 | [When a Function Can't Be Converted](./vba/when-not-converted.md) | What Codcel does, and how to write the function yourself |
@@ -156,5 +156,6 @@ If a macro changes cells that an output depends on, do one of these:
 | [T33](./error-codes.md#t33-vba-that-codcel-does-not-run) | The workbook has macros or event procedures, which Codcel does not run. |
 | [T36](./error-codes.md#t36-vba-conversion-needs-credits) | A free run wrote every VBA function as a stub. |
 | [T37](./error-codes.md#t37-a-converted-vba-function-keeps-values-between-calls) | A converted function keeps values between calls. |
-| [T38](./error-codes.md#t38-a-converted-vba-function-reaches-a-dll-function) | A converted function can reach a DLL call, which raises VBA error 453. |
+| [T38](./error-codes.md#t38-a-converted-vba-function-reaches-a-statement-that-raises-an-error) | A converted function can reach a DLL call or a write to a cell, which raises a VBA error. |
+| [T46](./error-codes.md#t46-vba-reads-formulas-formats-or-marks-of-cells) | A converted function reads formulas, formats, colours, hidden rows, comments or hyperlinks, which stay as the workbook was saved. |
 | [L36](./error-codes.md#l36-vba-project-could-not-be-read) | The workbook's VBA could not be read. |

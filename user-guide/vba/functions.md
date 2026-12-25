@@ -12,7 +12,7 @@ See LICENSE in the project root.
 
 # VBA Built-in Functions
 
-Codcel converts calls to these 121 built-in VBA functions. Each one follows VBA's rules, not the rules of the Excel function with the same name.
+Codcel converts calls to these 123 built-in VBA functions. Each one follows VBA's rules, not the rules of the Excel function with the same name.
 
 - **Not in this list?** Codcel doesn't convert it. See [what to use instead](./not-supported.md#built-in-functions).
 - **Excel's own functions**, such as `WorksheetFunction.VLookup`, are on [Worksheet Functions in VBA](./worksheet-functions.md).
@@ -25,7 +25,7 @@ Codcel converts calls to these 121 built-in VBA functions. Each one follows VBA'
 | | |
 |---|---|
 | **A** | [`Abs`](#abs) · [`Array`](#array) · [`Asc`](#asc) · [`AscB`](#ascb-chrb-instrb-leftb-lenb-midb-rightb) · [`AscW`](#ascw) · [`Atn`](#atn) |
-| **C** | [`CBool`](#cbool) · [`CByte`](#cbyte) · [`CCur`](#ccur) · [`CDate`](#cdate) · [`CDbl`](#cdbl) · [`Choose`](#choose) · [`Chr`](#chr) · [`ChrB`](#ascb-chrb-instrb-leftb-lenb-midb-rightb) · [`ChrW`](#chrw) · [`CInt`](#cint) · [`CLng`](#clng) · [`CLngLng`](#clnglng-clngptr) · [`CLngPtr`](#clnglng-clngptr) · [`Cos`](#cos) · [`CSng`](#csng) · [`CStr`](#cstr) · [`CVar`](#cvar) · [`CVDate`](#cvdate) · [`CVErr`](#cverr) |
+| **C** | [`CallByName`](#callbyname) · [`CBool`](#cbool) · [`CByte`](#cbyte) · [`CCur`](#ccur) · [`CDate`](#cdate) · [`CDbl`](#cdbl) · [`CDec`](#cdec) · [`Choose`](#choose) · [`Chr`](#chr) · [`ChrB`](#ascb-chrb-instrb-leftb-lenb-midb-rightb) · [`ChrW`](#chrw) · [`CInt`](#cint) · [`CLng`](#clng) · [`CLngLng`](#clnglng-clngptr) · [`CLngPtr`](#clnglng-clngptr) · [`Cos`](#cos) · [`CSng`](#csng) · [`CStr`](#cstr) · [`CVar`](#cvar) · [`CVDate`](#cvdate) · [`CVErr`](#cverr) |
 | **D** | [`Date`](#date) · [`DateAdd`](#dateadd) · [`DateDiff`](#datediff) · [`DatePart`](#datepart) · [`DateSerial`](#dateserial) · [`DateValue`](#datevalue) · [`Day`](#day) · [`DDB`](#ddb) |
 | **E** | [`Error`](#error) · [`Exp`](#exp) |
 | **F** | [`Filter`](#filter) · [`Fix`](#fix) · [`Format`](#format) · [`FormatCurrency`](#formatcurrency) · [`FormatDateTime`](#formatdatetime) · [`FormatNumber`](#formatnumber) · [`FormatPercent`](#formatpercent) · [`FV`](#fv) |
@@ -281,10 +281,10 @@ StrComp(text1, text2 [, compare])
 ### StrConv
 
 ```vbnet
-StrConv(text, conversion)
+StrConv(text, conversion[, locale])
 ```
 
-Text in another form: `vbUpperCase`, `vbLowerCase`, `vbProperCase`, or `vbUnicode` and `vbFromUnicode` between text and bytes. The conversions for East Asian text, and two at once, are error 5, as in Excel on a western PC.
+Text in another form: `vbUpperCase`, `vbLowerCase`, `vbProperCase`, or `vbUnicode` and `vbFromUnicode` between text and bytes. The conversions for East Asian text, and two at once, are error 5, as in Excel on a western PC. *locale* can be the number of any locale that uses the same characters (code page 1252), such as 1033 or 2057, and changes nothing.
 
 - `StrConv("hello world", vbProperCase)` is `"Hello World"`
 
@@ -481,6 +481,18 @@ A Double. Reads thousands separators, exponents, `&H` and `&O` numbers, and pare
 - `CDbl("1.5")` is `1.5`
 - `CDbl("(5)")` is `-5`
 - `CDbl("abc")` raises error 13
+
+### CDec
+
+```vbnet
+CDec(value)
+```
+
+A Decimal: up to 29 digits, 28 of them after the point. `+ - * /` with a Decimal give a Decimal, also when the other operand is a Double or a Date. A Double is read as its 15 significant digits. A cell gets the result as a Double, as every number in a cell is.
+
+- `CDec("0.1") + CDec("0.2")` is exactly `0.3`
+- `CDec(1) / 3` is `0.3333333333333333333333333333`
+- `CDec("1E+29")` raises error 6
 
 ### CInt
 
@@ -1170,6 +1182,17 @@ The highest index. An array with no bounds yet is error 9.
 ## Choosing functions
 
 As in VBA, **every argument is evaluated**, including the ones not chosen. `IIf(x = 0, 0, 1 / x)` still divides by zero; use `If` instead.
+
+### CallByName
+
+```vbnet
+CallByName(object, name, kind[, arguments…])
+```
+
+Calls a method (`vbMethod`), reads a property (`vbGet`) or gives it a value (`vbLet`, `vbSet`), by its name as text. *object* can be of one of your own classes, a `Dictionary`, a `Collection` or a `RegExp`; for a `Range`, write the name in the code.
+
+- `CallByName(account, "Balance", vbGet)` is `account.Balance`
+- A name the object doesn't have raises error 438
 
 ### Choose
 

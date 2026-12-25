@@ -172,13 +172,17 @@ These codes appear when generating code for a specific output target:
 
 ---
 
-### T38 - A converted VBA function reaches a DLL function
+### T38 - A converted VBA function reaches a statement that raises an error
 
 **Type:** Warning
 
 **Message:** The VBA function {module}.{function} was converted, but reaches a Declare'd (DLL) function: {function} (a Declare'd function from {library}) (in {procedure}) at L{line}
 
-**Fix:** Usually nothing, when only some inputs reach that call (VBA-JSON's `ConvertToJson` reaches the Windows time-zone API only for a Date). Generated code can't call Windows API or other DLL functions, so the call raises VBA error 453 where it is reached; the procedure's `On Error` handling runs as in VBA, and a cell that reaches it returns `#VALUE!`. If your cells need that path, write the function's Rust in `src/vba_manual.rs`; a function there that doesn't return `not_converted(` is used instead of the converted one. See [DLL functions](./vba/when-not-converted.md#dll-functions).
+**Message:** The VBA function {module}.{function} was converted, but writes to a cell, which Excel refuses: writing to a cell at L{line}
+
+**Fix for a DLL function:** Usually nothing, when only some inputs reach that call (VBA-JSON's `ConvertToJson` reaches the Windows time-zone API only for a Date). Generated code can't call Windows API or other DLL functions, so the call raises VBA error 453 where it is reached; the procedure's `On Error` handling runs as in VBA, and a cell that reaches it returns `#VALUE!`. If your cells need that path, write the function's Rust in `src/vba_manual.rs`; a function there that doesn't return `not_converted(` is used instead of the converted one. See [DLL functions](./vba/when-not-converted.md#dll-functions).
+
+**Fix for a write to a cell:** Nothing is needed to match Excel: a function called from a cell can't write to cells there either, and raises VBA error 1004. If the value matters, return it from the function. See [Writing to cells](./vba/differences.md#writing-to-cells).
 
 ---
 
@@ -259,6 +263,16 @@ These codes appear when generating code for a specific output target:
 - the range is in a `T_` sheet or a CRUD table
 - such a range is passed to converted VBA that calls `Subtotal` or `Aggregate`
 - the file is an `.xls` or `.ods` file that does not show whether a filter hides the rows
+
+---
+
+### T46 - VBA reads formulas, formats or marks of cells
+
+**Type:** Warning
+
+**Message:** The VBA function {module}.{function} reads {what it reads} as the workbook was saved
+
+**Fix:** Usually nothing. The function reads cells' formulas, number formats, colours or fonts, or hidden rows and columns, merged cells, comments or hyperlinks. The generated code has these from the workbook, so they don't change with the inputs. If you change one in the workbook, generate the code again. If it should depend on the inputs, put what it stands for in a cell, such as a status next to a coloured amount. See [Formulas, formats and marks of cells](./vba/objects.md#formulas-formats-and-marks-of-cells).
 
 ---
 

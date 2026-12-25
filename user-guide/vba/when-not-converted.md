@@ -156,7 +156,7 @@ Generated code can't call the Windows API or other DLLs (`Declare Function … L
 | The `Declare`d function is called | Result |
 |---|---|
 | In the function the formula calls | The function becomes a stub |
-| In a procedure that function calls | The function **is converted**. If the call is reached, it raises VBA error 453, which `On Error` can handle; otherwise the cell shows `#VALUE!`. Codcel reports warning [T38](../error-codes.md#t38-a-converted-vba-function-reaches-a-dll-function) |
+| In a procedure that function calls | The function **is converted**. If the call is reached, it raises VBA error 453, which `On Error` can handle; otherwise the cell shows `#VALUE!`. Codcel reports warning [T38](../error-codes.md#t38-a-converted-vba-function-reaches-a-statement-that-raises-an-error) |
 
 This lets large libraries convert when only a rare path needs a DLL. For example, [VBA-JSON](https://github.com/VBA-tools/VBA-JSON)'s `ParseJson` and `ConvertToJson` convert. Only writing a Date as JSON reaches the Windows time-zone functions.
 

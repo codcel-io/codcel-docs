@@ -35,7 +35,7 @@ This page lists the parts of the VBA language that Codcel converts. Anything not
 | `LongLong`, `LongPtr` | Yes | 64 bits, as in 64-bit Excel |
 | Your own class modules | Yes | See [Classes](#classes) |
 | `RegExp`, `MatchCollection`, `Match`, `SubMatches` | Yes | See [RegExp](./objects.md#regexp) |
-| `Decimal` | **No** | Use `Double` or `Currency` |
+| `Decimal` | Yes | What [`CDec`](./functions.md#cdec) gives, held in a `Variant` as in VBA |
 
 Type suffixes (`x%`, `x&`, `x^`, `x!`, `x#`, `x@`, `x$`) work in names and numbers. So do `&H` and `&O` numbers and `#1/15/2024#` dates.
 
@@ -72,7 +72,7 @@ Type suffixes (`x%`, `x&`, `x^`, `x!`, `x#`, `x@`, `x$`) work in names and numbe
 | `=` `<>` `<` `<=` `>` `>=` | Follow `Option Compare` for text |
 | `And` `Or` `Not` `Xor` `Eqv` `Imp` | Work on bits for numbers: `5 And 3` is 1. Both sides are always evaluated |
 | `Like` | `?`, `*`, `#`, `[a-c]` and `[!a-c]` |
-| `Is`, `TypeOf … Is` | `TypeOf` knows `Object`, `Range`, `Worksheet`, `Dictionary`, `Collection` and your own classes |
+| `Is`, `TypeOf … Is` | `TypeOf` knows `Object`, `Range`, `Worksheet`, `Workbook`, `Application`, `WorksheetFunction`, `Dictionary`, `Collection` and your own classes |
 | `d!key` | The same as `d("key")` |
 
 A sum of two whole-number literals or typed variables keeps their type. `32767 + 1` is therefore error 6, as in VBA; write `32767& + 1`.
@@ -90,23 +90,26 @@ A sum of two whole-number literals or typed variables keeps their type. `32767 +
 | `Exit For`, `Exit Do`, `Exit Function`, `Exit Sub` | |
 | `GoTo`, `GoSub … Return`, line labels and numbers | Also `On x GoTo a, b` and `On x GoSub a, b` |
 | `Let`, `Set`, `Call` | |
-| `Debug.Print`, `Debug.Assert`, `DoEvents`, `Application.Volatile` | Accepted, and do nothing |
+| `Debug.Print`, `Debug.Assert` | Show nothing and never stop the code. Their arguments are evaluated, so a function they call runs and an error in them is raised, as in VBA |
+| `DoEvents`, `Application.Volatile` | Accepted, and do nothing |
 
 ### Text statements
 
 | Statement | What it does |
 |---|---|
 | `Mid(s, 1, 3) = "XYZ"` | Replaces characters in place. The length of `s` doesn't change |
-| `LSet s = "ab"`, `RSet s = "ab"` | Aligns text left or right within the length of `s` |
+| `LSet s = "ab"`, `RSet s = "ab"` | Aligns text left or right within the length of `s`. `LSet a = b` copies a variable of a user-defined type to another of the same type |
 
 ## Procedures
 
-- **`ByRef` and `ByVal`.** `ByRef` is the default, as in VBA, and changes reach the caller's variable.
+- **`ByRef` and `ByVal`.** `ByRef` is the default, as in VBA, and changes reach the caller's variable, also through a variable declared `As Object`. There, as in VBA, the variable you pass must have the parameter's own type: a `Variant` or `Integer` given to a `ByRef … As Long` is error 13.
 - **`Optional` arguments**, with or without a default, and `IsMissing`.
 - **`ParamArray`.**
 - **`Property Get`, `Let` and `Set`**, in standard and class modules.
 - **Named arguments** when calling your own procedures and VBA's built-in functions: `Rate(Age:=40, Term:=10)`, `Replace(s, Find:="a", Replace:="b")`.
 - **Calls** to other `Function`s and `Sub`s in any standard module, and recursion.
+- **Procedures behind a sheet or the workbook**, called by code name: `Sheet1.Rate(2)`, `ThisWorkbook.Twice(4)`. There, `Range` and `Cells` with nothing before them, and `Me`, are that sheet's.
+- **`End`** stops the function, whose cell shows `#VALUE!`, and clears every module-level and `Static` variable.
 
 **Arguments from cells.** Excel converts a cell's value to the type of the parameter before the call, and so does Codcel. Text passed to `ByVal Age As Integer` shows `#VALUE!`, and 40000 shows `#NUM!`. A `Variant` or `Range` parameter receives the cell itself.
 
@@ -155,9 +158,15 @@ These work as in VBA:
 - objects in arrays, collections, dictionaries, user-defined types and other objects;
 - a default member (`Attribute Value.VB_UserMemId = 0`), and `For Each` over a class that returns a `Collection`'s enumerator;
 - variables declared `As Object` or `As Variant`, whose members are found when the code runs;
-- `Is`, `TypeOf` and `TypeName`.
+- `Is`, `TypeOf` and `TypeName`;
+- `Implements`, with variables declared as the interface;
+- events between your own classes: `Event`, `RaiseEvent` and `WithEvents`;
+- `Static` variables in methods, one for each object;
+- a class with an instance of its own name (`Attribute VB_PredeclaredId = True`).
 
-`Class_Terminate`, `Implements` and events are [not supported](./not-supported.md#language).
+An event's handlers run in the order the objects were connected. As in VBA, `RaiseEvent` ignores an error a handler doesn't handle, and carries on.
+
+`Class_Terminate` is [not supported](./not-supported.md#language).
 
 !!! warning "Objects that refer to each other"
     Two objects that each hold the other are never freed, as in VBA. In Excel the memory comes back when Excel closes. In a server that runs for weeks it adds up, so set one of the references to `Nothing` before the function ends.
