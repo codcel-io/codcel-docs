@@ -104,7 +104,7 @@ These codes appear when generating code for a specific output target:
 
 **Message:** The workbook has VBA macros that Codcel does not run: {procedures}
 
-**Fix:** The generated code works from the values the workbook was saved with. If a macro or event procedure changes cells that the outputs depend on, move that logic into formulas or make those cells inputs. See [VBA that does not compute a cell](./vba-functions.md#vba-that-does-not-compute-a-cell).
+**Fix:** The generated code works from the values the workbook was saved with. When you [convert macros](./vba/macros.md), the event procedures that a macro sets off run with it and are not listed here. If another macro or event procedure changes cells that the outputs depend on, move that logic into formulas or make those cells inputs. See [VBA that does not compute a cell](./vba-functions.md#vba-that-does-not-compute-a-cell).
 
 ---
 
@@ -283,10 +283,11 @@ These codes appear when generating code for a specific output target:
 **Message:** One of:
 
 - The macro {macro} was not converted to Rust ({reason})
+- The event procedure {procedure} was not converted to Rust ({reason})
 - The output '{output}' ({cell}) can't be calculated after a macro, whose result has #VALUE! for it
 - A macro can't read or change these cells: {cells}
 
-**Fix:** You see this only when you [convert macros](./vba/macros.md). A macro that was not converted has no function in the macros library; the other macros are not affected. A macro that uses one of the cells listed stops there with error 1004. See [What is not supported](./vba/macros.md#what-is-not-supported).
+**Fix:** You see this only when you [convert macros](./vba/macros.md). A macro that was not converted has no function in the macros library; the other macros are not affected. A macro that sets off an event procedure that was not converted stops there with error 1004, unless it turned events off. See [Events](./vba/macros.md#events). A macro that uses one of the cells listed stops there with error 1004. See [What is not supported](./vba/macros.md#what-is-not-supported).
 
 ---
 

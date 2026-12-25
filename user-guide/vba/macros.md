@@ -25,7 +25,7 @@ vba_macros = true
 
 It needs credits, as converting functions does. The macros go in a library of their own, `<project>-macros`, in Rust. Your other libraries and servers stay the same. The other languages and the desktop app don't have macros yet.
 
-Codcel converts each `Public Sub` without parameters in a standard module. Warning [T47](../error-codes.md#t47-a-macro-was-not-converted-or-cant-use-a-cell) names each one that it can't convert, with the reason.
+Codcel converts each `Public Sub` without parameters in a standard module, and `Workbook_Open` and `Auto_Open`, which you run yourself like any other macro (`run_workbook_open`). Warning [T47](../error-codes.md#t47-a-macro-was-not-converted-or-cant-use-a-cell) names each one that it can't convert, with the reason.
 
 ## Run a macro
 
@@ -74,8 +74,29 @@ A call blocks until the macro ends. From async code, use your runtime's `spawn_b
 - Merge and unmerge cells.
 - Read a formula cell after a write. It is calculated from the cells as they are at that moment.
 - Overwrite a formula with a value.
+- Turn automatic calculation off with `Application.Calculation = xlCalculationManual`. Formulas then keep their old values until `Calculate`, `Application.CalculateFull`, a sheet's or a range's `Calculate`, or automatic calculation again.
+- Set off the workbook's [event procedures](#events).
 
 All the [VBA that works in functions](./language.md) works in macros too.
+
+### Events
+
+What a macro does runs the workbook's event procedures, in Excel's order:
+
+| Event | Behind a sheet | Behind the workbook |
+|---|---|---|
+| Cells change | `Worksheet_Change` | `Workbook_SheetChange` |
+| Other cells are selected | `Worksheet_SelectionChange` | `Workbook_SheetSelectionChange` |
+| A sheet becomes active | `Worksheet_Activate` | `Workbook_SheetActivate` |
+| A sheet is no longer active | `Worksheet_Deactivate` | `Workbook_SheetDeactivate` |
+
+`Application.EnableEvents = False` turns them off, as in Excel. Every run starts with events on and automatic calculation. The inputs you give don't raise events, and neither do the `changed_cells` of an earlier run.
+
+- **A handler that can't be converted.** Warning [T47](../error-codes.md#t47-a-macro-was-not-converted-or-cant-use-a-cell) names it. A macro that sets it off stops there with error 1004, because its result could be wrong without it.
+- **An error in a handler.** If the handler doesn't deal with the error itself, the macro stops with it, whatever the macro's own `On Error` says. Excel shows the error at that point.
+- **A handler that sets itself off.** A `Worksheet_Change` that writes to its own sheet without turning events off runs again for its own change. After 200 levels the macro stops with error 28. Excel can crash.
+
+Other events, such as `Worksheet_Calculate`, `BeforeDoubleClick` and `Workbook_BeforeSave`, are not raised. Warning [T33](../error-codes.md#t33-vba-that-codcel-does-not-run) lists their procedures.
 
 ### Formulas that are copied, filled or sorted
 
@@ -109,7 +130,7 @@ When a formula reads whole columns (`SUM(A:A)`), a macro can add up to 1,000 row
 
 ## Differences from Excel
 
-- **Calculation is always automatic.** `Application.Calculation = xlCalculationManual` has no effect: a formula read after a write gives its new value, where Excel gives the old one until it calculates.
-- **Events are not raised.** A write doesn't run `Worksheet_Change`.
+- **Outputs are always calculated.** When a macro ends with manual calculation still on, Excel leaves the formulas with their old values. The response's outputs are calculated from the changed cells.
+- **Settings last for one run.** `Calculation`, `EnableEvents`, `ScreenUpdating`, `DisplayAlerts`, `StatusBar` and `Cursor` go back to Excel's defaults for the next run.
 - **Formats** such as colours, fonts and column widths are not in the response. A number format counts: after `NumberFormat = "@"`, `"007"` stays text.
 - **Headings.** When `Sort` or `RemoveDuplicates` is told to guess whether a table has headings (`xlGuess`) and every value in its first two rows is text, Excel looks at the formats. Codcel can't, so the macro stops with error 1004. Give `Header:=xlYes` or `xlNo`.
