@@ -276,6 +276,20 @@ These codes appear when generating code for a specific output target:
 
 ---
 
+### T47 - A macro was not converted, or can't use a cell
+
+**Type:** Warning
+
+**Message:** One of:
+
+- The macro {macro} was not converted to Rust ({reason})
+- The output '{output}' ({cell}) can't be calculated after a macro, whose result has #VALUE! for it
+- A macro can't read or change these cells: {cells}
+
+**Fix:** You see this only when you [convert macros](./vba/macros.md). A macro that was not converted has no function in the macros library; the other macros are not affected. A macro that uses one of the cells listed stops there with error 1004. See [What is not supported](./vba/macros.md#what-is-not-supported).
+
+---
+
 ## Common Loader Codes (L)
 
 ### L36 - VBA project could not be read

@@ -98,6 +98,7 @@ nav:
       - Built-in Functions: vba/functions.md
       - Worksheet Functions in VBA: vba/worksheet-functions.md
       - Ranges and Objects: vba/objects.md
+      - Macros: vba/macros.md
       - What Is Not Supported: vba/not-supported.md
       - When a Function Can't Be Converted: vba/when-not-converted.md
       - Differences and Accuracy: vba/differences.md

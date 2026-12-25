@@ -21,7 +21,7 @@ See LICENSE in the project root.
 - **You are told what wasn't converted.** A function Codcel can't convert becomes a stub that holds the original VBA and the reason, ready for you to write in Rust.
 
 !!! info "Functions, not macros"
-    Codcel converts **functions that formulas call**. It does not run macros, button code or events such as `Worksheet_Change`. See [Macros and events](#vba-that-does-not-compute-a-cell).
+    Codcel converts **functions that formulas call**. By default it does not run macros, button code or events such as `Worksheet_Change`. See [Macros and events](#vba-that-does-not-compute-a-cell).
 
 ## Find what you need
 
@@ -144,6 +144,7 @@ The generated code does not run this VBA. It works from the values the workbook 
 
 If a macro changes cells that an output depends on, do one of these:
 
+- [convert the macro](./vba/macros.md), if it is a `Public Sub` without parameters;
 - move that logic into formulas, or into a function that a formula calls;
 - make those cells inputs.
 
@@ -154,6 +155,7 @@ If a macro changes cells that an output depends on, do one of these:
 | [T31](./error-codes.md#t31-a-vba-function-was-not-converted) | A function was not converted, and why. Its Rust is in `vba_manual.rs`. |
 | [T32](./error-codes.md#t32-vba-procedure-cannot-be-called-from-a-cell) | A formula calls a procedure that a cell can't call, or a name that two modules define. |
 | [T33](./error-codes.md#t33-vba-that-codcel-does-not-run) | The workbook has macros or event procedures, which Codcel does not run. |
+| [T47](./error-codes.md#t47-a-macro-was-not-converted-or-cant-use-a-cell) | A macro was not converted, or can't use some of the cells. |
 | [T36](./error-codes.md#t36-vba-conversion-needs-credits) | A free run wrote every VBA function as a stub. |
 | [T37](./error-codes.md#t37-a-converted-vba-function-keeps-values-between-calls) | A converted function keeps values between calls. |
 | [T38](./error-codes.md#t38-a-converted-vba-function-reaches-a-statement-that-raises-an-error) | A converted function can reach a DLL call or a write to a cell, which raises a VBA error. |

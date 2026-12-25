@@ -106,6 +106,12 @@ What Codcel does with the [VBA functions](./vba-functions.md) your formulas call
 
 In the desktop app, this is the **Convert VBA functions to Rust** checkbox.
 
+### Convert VBA Macros
+
+**Default:** `false` (disabled)
+
+Also converts the workbook's [macros](./vba/macros.md), into a separate Rust library called `<project>-macros`. The rest of the project doesn't change. The setting in `codcel.toml` is `vba_macros`. It has no effect when `vba_conversion` is `stub`, and it is not in the desktop app yet.
+
 ### Allow Lotus 1-2-3 1900 Date Bug
 
 **Default:** `true` (enabled)

@@ -1,0 +1,100 @@
+---
+description: "Convert a workbook's VBA macros to a Rust library that runs them and gives the changed cells and recalculated outputs."
+---
+
+<!--
+SPDX-FileCopyrightText: Copyright (c) 2026 Codcel
+SPDX-License-Identifier: CC-BY-4.0
+
+This file is part of the Codcel documentation (https://codcel.io).
+See LICENSE in the project root.
+-->
+
+# Macros
+
+Codcel can convert macros to Rust as well as [functions](../vba-functions.md). A converted macro starts from the workbook as it was saved, with the inputs you give it. It returns the cells it changed and your outputs, calculated from the changed cells. The workbook's file is not changed, and nothing is kept between calls.
+
+## Turn it on
+
+Macros are off by default. Add `--vba-macros`, or put this in `codcel.toml`:
+
+```toml
+[formatting]
+vba_macros = true
+```
+
+It needs credits, as converting functions does. The macros go in a library of their own, `<project>-macros`, in Rust. Your other libraries and servers stay the same. The other languages and the desktop app don't have macros yet.
+
+Codcel converts each `Public Sub` without parameters in a standard module. Warning [T47](../error-codes.md#t47-a-macro-was-not-converted-or-cant-use-a-cell) names each one that it can't convert, with the reason.
+
+## Run a macro
+
+```rust
+use my_project_macros::macros::{run_update_rates, Request};
+
+let mut request = Request::default();
+request.inputs.rate = Some(0.05); // an input left out has the value saved in the workbook
+let response = run_update_rates(&request)?;
+for output in &response.outputs {
+    println!("{}: {:?}", output.name, output.value);
+}
+```
+
+A request has:
+
+| Field | What it holds |
+|---|---|
+| `inputs` | Your project's inputs. |
+| `changed_cells` | The cells an earlier macro changed, to go on from there. |
+| `active_sheet` | The active sheet, if not the one the workbook was saved with. |
+| `value_format` | The regional settings, if not the workbook's. |
+
+The response has:
+
+| Field | What it holds |
+|---|---|
+| `outputs` | Every output, calculated after the macro. |
+| `changed_cells` | The sheet, address, type and value of each cell the macro changed. The type is `number`, `text`, `boolean`, `date`, `time`, `currency`, `error` or `empty`. |
+| `messages` | The text of each `MsgBox`, in order. |
+| `error_number`, `error_text` | The VBA error that stopped the macro, or `0`. |
+
+When an error stops a macro, the changes it made before are returned, as they stay in Excel.
+
+A call blocks until the macro ends. From async code, use your runtime's `spawn_blocking`.
+
+## What a macro can do
+
+- Write values with `.Value`, `.Value2` or the default property, to a cell or a range, from one value or an array. Text becomes a number, a date or a logical where Excel makes it one.
+- Clear cells with `ClearContents`.
+- Reach cells by `Range`, `Cells`, `Offset`, computed addresses, named ranges and other sheets.
+- Read a formula cell after a write. It is calculated from the cells as they are at that moment.
+- Overwrite a formula with a value.
+- Activate a sheet.
+
+All the [VBA that works in functions](./language.md) works in macros too.
+
+## What is not supported
+
+These macros are not converted, or stop with an error when they get there:
+
+- writing a formula to a cell;
+- inserting or deleting rows, columns or sheets;
+- `ActiveCell` and `Selection` (`Select` itself converts, and does nothing);
+- `Copy`, `PasteSpecial` and `Sort`;
+- `Evaluate` of a formula, and `SpecialCells`;
+- `InputBox`, and `MsgBox` when its answer is used;
+- other workbooks, files, printing, charts, pivot tables and UserForms.
+
+A macro can't read or change the cells of a [table's](../tables.md) sheet (`T_…`); formulas that look things up there work. It also stops with error 1004 when it reads or writes a cell that is:
+
+- part of a circular reference;
+- filled by an array formula in another cell;
+- in a database table, or has a formula that uses one.
+
+When a formula reads whole columns (`SUM(A:A)`), a macro can add up to 1,000 rows below the last one in use. It stops with error 1004 at a cell further down that the formula would miss.
+
+## Differences from Excel
+
+- **Calculation is always automatic.** `Application.Calculation = xlCalculationManual` has no effect: a formula read after a write gives its new value, where Excel gives the old one until it calculates.
+- **Events are not raised.** A write doesn't run `Worksheet_Change`.
+- **Formats** such as colours, fonts and column widths are not in the response. A number format counts, because it decides what a cell makes of text: after `NumberFormat = "@"`, `"007"` stays text.
