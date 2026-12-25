@@ -140,11 +140,11 @@ Some VBA changes the workbook instead of computing a cell:
 - event procedures such as `Workbook_Open` and `Worksheet_Change`;
 - macros run from a button or the macro list.
 
-By default the generated code does not run this VBA. It works from the values the workbook was saved with, and Codcel lists such procedures in warning [T33](./error-codes.md#t33-vba-that-codcel-does-not-run). When you [convert macros](./vba/macros.md), a macro also runs the event procedures it sets off, and `Workbook_Open` can be run as a macro.
+By default the generated code does not run this VBA. It works from the values the workbook was saved with, and Codcel lists such procedures in warning [T33](./error-codes.md#t33-vba-that-codcel-does-not-run). When you [convert macros](./vba/macros.md), a macro also runs the event procedures it sets off, `Workbook_Open` can be run as a macro, and buttons can be clicked.
 
 If a macro changes cells that an output depends on, do one of these:
 
-- [convert the macro](./vba/macros.md), if it is a `Public Sub` without parameters or `Workbook_Open`;
+- [convert the macro](./vba/macros.md), if it is a `Sub` without parameters that Excel lists, a button runs, or opening the workbook runs;
 - move that logic into formulas, or into a function that a formula calls;
 - make those cells inputs.
 

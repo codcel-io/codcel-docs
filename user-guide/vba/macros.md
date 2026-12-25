@@ -25,7 +25,14 @@ vba_macros = true
 
 It needs credits, as converting functions does. The macros go in a library of their own, `<project>-macros`, in Rust. Your other libraries and servers stay the same. The other languages and the desktop app don't have macros yet.
 
-Codcel converts each `Public Sub` without parameters in a standard module, and `Workbook_Open` and `Auto_Open`, which you run yourself like any other macro (`run_workbook_open`). Warning [T47](../error-codes.md#t47-a-macro-was-not-converted-or-cant-use-a-cell) names each one that it can't convert, with the reason.
+Codcel converts these `Sub`s, when they have no parameters:
+
+- each `Public Sub` in a standard module, behind a sheet or behind the workbook;
+- each `Sub` assigned to a [button](#buttons) or another shape, `Private` ones too;
+- the click of an ActiveX button, such as `CommandButton1_Click`;
+- `Workbook_Open` and `Auto_Open`, which you run yourself like any other macro (`run_workbook_open`).
+
+Warning [T47](../error-codes.md#t47-a-macro-was-not-converted-or-cant-use-a-cell) names each one that it can't convert, with the reason.
 
 ## Run a macro
 
@@ -62,6 +69,30 @@ When an error stops a macro, the changes it made before are returned, as they st
 
 A call blocks until the macro ends. From async code, use your runtime's `spawn_blocking`.
 
+## Buttons
+
+Many workbooks run their macros from buttons. `click` does what clicking the button does in Excel:
+
+```rust
+use my_project_macros::macros::{click, Request, BUTTONS};
+
+for button in BUTTONS {
+    println!("{} on {} runs {}", button.name, button.sheet, button.macro_name);
+}
+let response = click("Orders", "Button 3", &Request::default())?;
+```
+
+- The button's sheet is the active one, whatever `active_sheet` says.
+- `Application.Caller` is the button's name, so one macro can serve many buttons: `ActiveSheet.Shapes(Application.Caller).TopLeftCell.Row` is the row the button is on. For an ActiveX button it is an error value, as in Excel.
+- `BUTTONS` has every button, picture or other shape with a macro: `sheet`, `name`, `text` and `macro_name`. Two buttons on a sheet can have the same name. `click` takes the first; to click another, call `click` on its entry in `BUTTONS`.
+- A check box, a list or a spinner changes its linked cell before its macro runs. `click` doesn't, so give that cell as an input.
+
+Each macro also has a `run_…` function. A macro that isn't in Excel's own list of macros starts on its button's sheet, if all its buttons are on one sheet.
+
+Warning [T47](../error-codes.md#t47-a-macro-was-not-converted-or-cant-use-a-cell) names a button whose macro is in another workbook, isn't there or is given arguments (`'AddRow 5'`).
+
+Codcel reads buttons from `.xlsx`, `.xlsm` and `.xlsb` workbooks, and ActiveX buttons from `.xlsx` and `.xlsm`. From the other formats, `Public Sub`s and `…_Click` procedures are converted without `BUTTONS` and `click`.
+
 ## What a macro can do
 
 - Write values with `.Value`, `.Value2` or the default property, to a cell or a range, from one value or an array. Text becomes a number, a date or a logical where Excel makes it one.
@@ -76,6 +107,7 @@ A call blocks until the macro ends. From async code, use your runtime's `spawn_b
 - Overwrite a formula with a value.
 - Turn automatic calculation off with `Application.Calculation = xlCalculationManual`. Formulas then keep their old values until `Calculate`, `Application.CalculateFull`, a sheet's or a range's `Calculate`, or automatic calculation again.
 - Set off the workbook's [event procedures](#events).
+- Read a shape's `Name`, `TopLeftCell`, `BottomRightCell` and text: `Shapes("Button 1")`, `Buttons("Button 1").Caption`.
 
 All the [VBA that works in functions](./language.md) works in macros too.
 
@@ -106,7 +138,7 @@ Macros that move cells need an `.xlsx` or `.xlsm` workbook, because Codcel doesn
 
 ### Formatting
 
-Statements that only change how cells look are accepted and have no effect on the result: `Interior`, `Font`, `Borders`, `Style`, alignment, column widths, conditional formats, data validation, `PageSetup` and scrolling. Warning [T48](../error-codes.md#t48-a-macro-changes-how-cells-look) names the macros that have them. A number format counts, because it decides what a cell makes of text and which numbers are dates.
+Statements that only change how cells look are accepted and have no effect on the result: `Interior`, `Font`, `Borders`, `Style`, alignment, column widths, conditional formats, data validation, `PageSetup`, scrolling, and the text, colour, size and visibility of a shape. Warning [T48](../error-codes.md#t48-a-macro-changes-how-cells-look) names the macros that have them. A number format counts, because it decides what a cell makes of text and which numbers are dates.
 
 ## What is not supported
 
@@ -118,6 +150,7 @@ These macros are not converted, or stop with an error when they get there:
 - `Evaluate` of a formula, and `SpecialCells` other than `xlLastCell`;
 - reading formats that the macro may have changed, such as borders or page settings;
 - `InputBox`, and `MsgBox` when its answer is used;
+- the values of controls (`CheckBox1.Value`, `ControlFormat.Value`), and adding, deleting, selecting or counting shapes;
 - other workbooks, files, printing, charts, pivot tables and UserForms.
 
 A macro can't read or change the cells of a [table's](../tables.md) sheet (`T_…`); formulas that look things up there work. It also stops with error 1004 when it reads or writes a cell that is:
@@ -130,6 +163,7 @@ When a formula reads whole columns (`SUM(A:A)`), a macro can add up to 1,000 row
 
 ## Differences from Excel
 
+- **Shapes that move.** Sorting the cells a shape is on moves the shape in Excel. Codcel doesn't follow it, so a macro that then asks for the shape's cells stops with error 1004. So does one that reads a shape's text after changing it.
 - **Outputs are always calculated.** When a macro ends with manual calculation still on, Excel leaves the formulas with their old values. The response's outputs are calculated from the changed cells.
 - **Settings last for one run.** `Calculation`, `EnableEvents`, `ScreenUpdating`, `DisplayAlerts`, `StatusBar` and `Cursor` go back to Excel's defaults for the next run.
 - **Formats** such as colours, fonts and column widths are not in the response. A number format counts: after `NumberFormat = "@"`, `"007"` stays text.
