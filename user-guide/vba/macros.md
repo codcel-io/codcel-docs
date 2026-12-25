@@ -1,5 +1,5 @@
 ---
-description: "Convert a workbook's VBA macros to a Rust library that runs them and gives the changed cells and recalculated outputs."
+description: "Convert a workbook's VBA macros to operations you can call from every target language and server, with the changed cells and recalculated outputs as the result."
 ---
 
 <!--
@@ -12,18 +12,18 @@ See LICENSE in the project root.
 
 # Macros
 
-Codcel can convert macros to Rust as well as [functions](../vba-functions.md). A converted macro starts from the workbook as it was saved, with the inputs you give it. It returns the cells it changed and your outputs, calculated from the changed cells. The workbook's file is not changed, and nothing is kept between calls.
+Codcel can convert macros as well as [functions](../vba-functions.md). Each one becomes an operation of your project, which you call like any other calculation, from any language or over HTTP. A converted macro starts from the workbook as it was saved, with the inputs you give it. It returns the cells it changed and your outputs, calculated from the changed cells. The workbook's file is not changed, and nothing is kept between calls.
 
 ## Turn it on
 
-Macros are off by default. Add `--vba-macros`, or put this in `codcel.toml`:
+Macros are off by default. In the desktop app, tick **Convert VBA macros to Rust too** in the settings. On the command line, add `--vba-macros`. Or put this in `codcel.toml`:
 
 ```toml
 [formatting]
 vba_macros = true
 ```
 
-It needs credits, as converting functions does. The macros go in a library of their own, `<project>-macros`, in Rust. Your other libraries and servers stay the same. The other languages and the desktop app don't have macros yet.
+It needs credits, as converting functions does. The macros go in a Rust library of their own, `<project>-macros`, and [most targets](#where-you-can-run-them) can run them. Your calculations stay the same.
 
 Codcel converts these `Sub`s, when they have no parameters:
 
@@ -35,6 +35,62 @@ Codcel converts these `Sub`s, when they have no parameters:
 Warning [T47](../error-codes.md#t47-a-macro-was-not-converted-or-cant-use-a-cell) names each one that it can't convert, with the reason.
 
 ## Run a macro
+
+A macro is an operation called `run_` and its name: `UpdateRates` is `run_update_rates`. This runs it on a generated server:
+
+```bash
+curl -X POST http://localhost:3030/run_update_rates \
+  -H "Content-Type: application/json" \
+  -d '{"rate": 0.05}'
+```
+
+```json
+{
+  "changed_cells": [["Rates", "B2", "number", "0.05"], ["Rates", "B3", "date", "2025-01-31"]],
+  "messages": ["Rates updated"],
+  "error_number": 0,
+  "error_text": "",
+  "output_errors": [],
+  "total": 1050
+}
+```
+
+The other languages call it as they call your outputs. The README of each generated library shows how to make a call.
+
+You can send:
+
+| Field | What it holds |
+|---|---|
+| Your project's inputs | An input left out, or `null`, has the value saved in the workbook. |
+| `changed_cells` | The `changed_cells` an earlier macro returned, to go on from there. |
+| `active_sheet` | The active sheet, if not the one the workbook was saved with. |
+
+You get back:
+
+| Field | What it holds |
+|---|---|
+| Your project's outputs | Every output, calculated after the macro. |
+| `changed_cells` | The sheet, address, type and value of each cell the macro changed, all as text. The type is `number`, `text`, `boolean`, `date`, `time`, `currency`, `error` or `empty`. |
+| `messages` | The text of each `MsgBox`, in order. |
+| `error_number`, `error_text` | The VBA error that stopped the macro, or `0`. |
+| `output_errors` | Why an output is `null`, one line for each: a macro can leave text where an output has always been a number, or make its formula fail. |
+
+When an error stops a macro, the changes it made before are returned, as they stay in Excel. That is not a failed request: check `error_number`.
+
+If one of your inputs or outputs has the name of one of these fields, its own name gets `_input` or `_output` at the end, such as `messages_output`.
+
+### Where you can run them
+
+| Target | Macros |
+|---|---|
+| Calculation libraries in every language, servers, web clients, OpenAPI, MCP server, command line | Yes |
+| Dioxus web interface | Yes, each macro has a page |
+| WebAssembly library | No. A macro needs a thread of its own |
+| Excel add-ins (xlwings) | No. Excel can run the workbook's own macros |
+
+### From Rust
+
+The `<project>-macros` library also has a Rust interface that gives you the values as they are, without a type for each output:
 
 ```rust
 use my_project_macros::macros::{run_update_rates, Request};
@@ -71,7 +127,15 @@ A call blocks until the macro ends. From async code, use your runtime's `spawn_b
 
 ## Buttons
 
-Many workbooks run their macros from buttons. `click` does what clicking the button does in Excel:
+Many workbooks run their macros from buttons. The operation `click_button` does what clicking the button does in Excel. It takes the button's `sheet` and `button` name, and the fields every macro takes:
+
+```bash
+curl -X POST http://localhost:3030/click_button \
+  -H "Content-Type: application/json" \
+  -d '{"sheet": "Orders", "button": "Button 3"}'
+```
+
+In Rust, `click` does the same:
 
 ```rust
 use my_project_macros::macros::{click, Request, BUTTONS};
@@ -84,14 +148,14 @@ let response = click("Orders", "Button 3", &Request::default())?;
 
 - The button's sheet is the active one, whatever `active_sheet` says.
 - `Application.Caller` is the button's name, so one macro can serve many buttons: `ActiveSheet.Shapes(Application.Caller).TopLeftCell.Row` is the row the button is on. For an ActiveX button it is an error value, as in Excel.
-- `BUTTONS` has every button, picture or other shape with a macro: `sheet`, `name`, `text` and `macro_name`. Two buttons on a sheet can have the same name. `click` takes the first; to click another, call `click` on its entry in `BUTTONS`.
+- `BUTTONS` in the Rust library has every button, picture or other shape with a macro: `sheet`, `name`, `text` and `macro_name`. Two buttons on a sheet can have the same name. `click` takes the first; to click another, call `click` on its entry in `BUTTONS`.
 - A check box, a list or a spinner changes its linked cell before its macro runs. `click` doesn't, so give that cell as an input.
 
-Each macro also has a `run_…` function. A macro that isn't in Excel's own list of macros starts on its button's sheet, if all its buttons are on one sheet.
+Each macro also has a `run_…` operation. A macro that isn't in Excel's own list of macros starts on its button's sheet, if all its buttons are on one sheet.
 
 Warning [T47](../error-codes.md#t47-a-macro-was-not-converted-or-cant-use-a-cell) names a button whose macro is in another workbook, isn't there or is given arguments (`'AddRow 5'`).
 
-Codcel reads buttons from `.xlsx`, `.xlsm` and `.xlsb` workbooks, and ActiveX buttons from `.xlsx` and `.xlsm`. From the other formats, `Public Sub`s and `…_Click` procedures are converted without `BUTTONS` and `click`.
+Codcel reads buttons from `.xlsx`, `.xlsm` and `.xlsb` workbooks, and ActiveX buttons from `.xlsx` and `.xlsm`. From the other formats, `Public Sub`s and `…_Click` procedures are converted without `BUTTONS`, `click` and `click_button`.
 
 ## What a macro can do
 

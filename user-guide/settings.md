@@ -110,7 +110,9 @@ In the desktop app, this is the **Convert VBA functions to Rust** checkbox.
 
 **Default:** `false` (disabled)
 
-Also converts the workbook's [macros](./vba/macros.md), into a separate Rust library called `<project>-macros`. The rest of the project doesn't change. The setting in `codcel.toml` is `vba_macros`. It has no effect when `vba_conversion` is `stub`, and it is not in the desktop app yet.
+Also converts the workbook's [macros](./vba/macros.md). Each one becomes an operation in the targets you generate, next to your outputs. The setting in `codcel.toml` is `vba_macros`. It has no effect when `vba_conversion` is `stub`.
+
+In the desktop app, this is the **Convert VBA macros to Rust too** checkbox.
 
 ### Allow Lotus 1-2-3 1900 Date Bug
 

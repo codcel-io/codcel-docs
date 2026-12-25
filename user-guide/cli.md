@@ -403,7 +403,7 @@ United States spans six zones under `en-US`, and Spain and the Canaries share `e
 | `--use-excel-rounding[=BOOL]` | `-u` | `true` | Round results to Excel's 15-digit precision |
 | `--strict-type-conversion[=BOOL]` | `-s` | `true` | Strict type conversion |
 | `--vba-conversion <MODE>` | | `convert` | `convert` turns the [VBA functions](./vba-functions.md) the formulas call into Rust (needs credits); `stub` writes each one as a stub to fill in |
-| `--vba-macros[=BOOL]` | | `false` | Also convert the workbook's [macros](./vba/macros.md), into a separate Rust library (needs credits) |
+| `--vba-macros[=BOOL]` | | `false` | Also convert the workbook's [macros](./vba/macros.md), into operations that every target can run (needs credits) |
 | `--enable-iterative-calculation[=BOOL]` | | `false` | Resolve circular references by iteration |
 | `--maximum-iterations <N>` | | `100` | Maximum iterations for convergence |
 | `--maximum-change <X>` | | `0.001` | Convergence threshold |

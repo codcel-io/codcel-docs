@@ -113,7 +113,7 @@ You can import files in two ways:
 **Notes:**
 - **`.xlsx` is recommended** for workbooks without VBA. It can't hold VBA, so keep a workbook with VBA functions as `.xlsm`
 - **VBA functions** that formulas call are [converted to Rust](./vba-functions.md) (needs credits)
-- **Macros and event procedures** are not run
+- **Macros** are converted if you turn on **Convert VBA macros to Rust too** in the settings. See [Macros](./vba/macros.md)
 - **`.xlsb`** (binary format) is supported but `.xlsx` is preferred for complex workbooks
 - **`.xls`** (legacy format) supports fewer modern Excel features
 
