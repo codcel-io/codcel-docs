@@ -44,6 +44,8 @@ The `SWITCH` function processes its arguments in sequence:
 
 The function stops as soon as it finds the first match and does not evaluate remaining value-result pairs.
 
+The expression and the values can be ranges or arrays. Each value in them gets its own result: `=SWITCH(A1:A3, 1, "one", 2, "two", "other")` gives three results.
+
 ### Examples:
 
 1. **Simple Value Matching**:

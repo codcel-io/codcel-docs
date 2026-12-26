@@ -25,6 +25,7 @@ Introduced in Excel 2016, the `IFS` function is a more streamlined alternative t
 ### Usage Notes:
 - `IFS` is useful for situations where you have multiple conditions to check. It simplifies the formula compared to multiple nested `IF` statements.
 - The function evaluates each condition in the order provided, and once it finds a `TRUE` condition, it returns the corresponding value and doesn't evaluate any further conditions.
+- A condition can be a range or an array. Each value in it gets its own result: `=IFS(A1:A3 > 2, "big", TRUE, "small")` gives three results.
 - If none of the conditions are met and no default condition is provided, the `IFS` function will return the `#N/A` error.
 
 > **Note**: When using `IFS`, ensure you cover all possible scenarios you expect in your data to avoid the `#N/A` error. You can include a final `TRUE` condition at the end of the `IFS` function as a catch-all to handle any unexpected values.
