@@ -8,7 +8,7 @@ See LICENSE in the project root.
 
 ### Syntax:
 
-    TEXTAFTER(text, delimiter, [instance_num], [match_mode], [if_not_found])
+    TEXTAFTER(text, delimiter, [instance_num], [match_mode], [match_end], [if_not_found])
 
 - **text**: The text string you want to search within.
 - **delimiter**: The text or character(s) after which you want to extract the text.
@@ -16,6 +16,8 @@ See LICENSE in the project root.
   count from the end.
 - **match_mode**: *(Optional)* Can be set to `0` (default) for case-sensitive matching or `1` for case-insensitive
   matching.
+- **match_end**: *(Optional)* Set to `1` to treat the end of the text as a delimiter too (its start, when `instance_num` is
+  negative). Defaults to `0`.
 - **if_not_found**: *(Optional)* Specifies the value to return if the delimiter is not found. Defaults to a `#N/A`
   error.
 
@@ -42,11 +44,15 @@ components.
 4. `=TEXTAFTER("Hello|World|Excel", "|", 2)`  
    Result: Returns `"World|Excel"` (from the second `|` onward).
 
-5. `=TEXTAFTER("example.data", "/", , , "Not Found")`  
+5. `=TEXTAFTER("example.data", "/", , , , "Not Found")`  
    Result: Returns `"Not Found"` since the delimiter `/` was not found in the input string.
+
+6. `=TEXTAFTER("2024-06/30", {"-","/"}, 2)`  
+   Result: Returns `"30"` (any of the delimiters counts).
 
 ### Notes:
 
+- **delimiter** can be several values, as an array constant or a range. The text is cut at any of them.
 - Negative values for **instance_num** are useful for extracting text after the last, second-to-last, etc., appearance
   of the delimiter.
 - Use the **if_not_found** parameter to handle cases where the specified delimiter does not exist in the string.

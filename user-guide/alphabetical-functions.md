@@ -437,6 +437,9 @@ Below is an alphabetical list of all Excel functions documented in this user gui
 - [EFFECT](financial-functions/effect.md)
   Returns the effective annual interest rate given a nominal rate and compounding periods per year. Converts nominal rates to effective rates for comparisons.
 
+- [ENCODEURL](text-functions/encode-url.md)
+  Returns a text encoded for use as part of a web address.
+
 - [EOMONTH](date-time-functions/eo-month.md)
   Returns the last day of the month a given number of months before or after a start date.
 

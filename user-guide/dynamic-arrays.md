@@ -113,7 +113,9 @@ rules as Excel 365, which it read from Excel for every function it supports:
   IF's condition, VLOOKUP's lookup value, COUNTIF's criteria, TEXT's value and the like.
 - **An argument that takes a reference** (SUM's, COUNTIF's range, VLOOKUP's table) keeps its range:
   `=SUM(K1:K5)` adds them all. An operator in it still reduces a range: `=SUM(K1:K5*2)` in row 3 is
-  `SUM(K3*2)`. An array is kept: `=SUM({1,2}*2)` is 6.
+  `SUM(K3*2)`. An array is kept: `=SUM({1,2}*2)` is 6. So is one given to a function in it:
+  `=SUM(LARGE(K1:K5,{1,2,3}))` adds the three largest. INDEX, OFFSET, VLOOKUP, HLOOKUP and XLOOKUP
+  take its first value there, as in Excel.
 - **An argument that takes an array** (SUMPRODUCT's, LOOKUP's lookup vector, INDEX's array,
   MMULT's) is calculated as an array, with everything in it: `=SUMPRODUCT(LEN(K1:K5))` adds every
   length. IF's arguments, VLOOKUP's lookup value and a LET's calculation are the exception, as in
@@ -131,6 +133,8 @@ rules as Excel 365, which it read from Excel for every function it supports:
 | `=K1:K5*2` | row 4 | `K4*2` |
 | `=ABS(K1:K5)` | row 8 | `#VALUE!` (no cell in that row) |
 | `=SUM(K1:K5*2)` | row 2 | `K2*2` |
+| `=LARGE(K1:K5,{1,2,3})` | any | the largest |
+| `=SUM(LARGE(K1:K5,{1,2,3}))` | any | the sum of the three largest |
 | `=SUMPRODUCT(LEN(K1:K5))` | any | the sum of every cell's length |
 | `=INDEX(K1:M5,4,0)` | column M | M4 |
 | `=XLOOKUP(99,K1:K5,K1:M5,"none")` | any | `none` (not found) |

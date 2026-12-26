@@ -83,7 +83,7 @@ These are not calculation errors — the functions are working correctly. Howeve
 The following categories of Excel functions are not implemented:
 
 - **Cube functions** (CUBEVALUE, CUBEMEMBER, etc.) -- these require a connection to an OLAP data source
-- **Web functions** (WEBSERVICE, FILTERXML, ENCODEURL) -- these require external HTTP access
+- **Web functions** (WEBSERVICE, FILTERXML) -- these read data from the web. `ENCODEURL` is supported
 - **Microsoft 365 exclusive functions** (STOCKHISTORY, DETECTLANGUAGE, TRANSLATE) -- these require Microsoft cloud services
 
 Database functions (DAVERAGE, DCOUNT, DSUM, etc.) **are** supported -- see [Database Functions](../database-functions.md).

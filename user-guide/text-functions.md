@@ -155,6 +155,18 @@ Formats a number as text using currency format.
 
 ## E
 
+### [ENCODEURL](./text-functions/encode-url.md)
+Returns a text in the form a web address needs, with special characters as `%` and two hexadecimal digits.
+
+- **Purpose:** Makes a value safe to use as part of a web address.
+
+- **Formula:** ENCODEURL(text)
+  - `text` is the text to encode.
+
+- **Example Usage:**
+  - `=ENCODEURL("a b")` returns `"a%20b"`.
+  - `=ENCODEURL("x=1&y=2")` returns `"x%3D1%26y%3D2"`.
+
 ### [EXACT](./text-functions/exact.md)
 Compares two text strings and returns `TRUE` if they are exactly the same, or `FALSE` otherwise. The comparison is
 case-sensitive.
@@ -575,12 +587,13 @@ occurrence.
 
 - **Purpose:** Extracts a portion of text after a specified substring, with an optional occurrence parameter.
 
-- **Formula:** TEXTAFTER(text, delimiter, [occurrence], [match_mode], [if_not_found])
+- **Formula:** TEXTAFTER(text, delimiter, [occurrence], [match_mode], [match_end], [if_not_found])
   - `text` is the original text string.
   - `delimiter` specifies the character or substring after which text will be extracted.
   - `occurrence` (optional) specifies which occurrence of the delimiter should be used. Defaults to 1 (first
     occurrence). Negative values search for occurrences from the end of the text.
   - `match_mode` (optional) specifies case-sensitive matching (0 or omitted for case-sensitive, 1 for case-insensitive).
+  - `match_end` (optional) treats the end of the text as a delimiter too when it is 1. Defaults to 0.
   - `if_not_found` (optional) is the value to return if the delimiter is not found. Defaults to an error if not
     provided.
 
@@ -588,7 +601,7 @@ occurrence.
   - `=TEXTAFTER("hello-world-excel", "-", 1)` returns `"world-excel"` (text after the first occurrence of `"-"`).
   - `=TEXTAFTER("hello-world-excel", "-", 2)` returns `"excel"` (text after the second occurrence of `"-"`).
   - `=TEXTAFTER("hello-world", "-", -1)` returns `"world"` (text after the last occurrence of `"-"`).
-  - `=TEXTAFTER("hello-world", "|", 1, , "Not Found")` returns `"Not Found"` (delimiter not found, so returns the
+  - `=TEXTAFTER("hello-world", "|", 1, , , "Not Found")` returns `"Not Found"` (delimiter not found, so returns the
     fallback value).
   - `=TEXTAFTER("HELLO-WORLD", "-", 1, 1)` returns `"WORLD"` (case-insensitive match).
 
@@ -598,12 +611,13 @@ occurrence.
 
 - **Purpose:** Extracts a portion of text before a specified substring, with an optional occurrence parameter.
 
-- **Formula:** TEXTBEFORE(text, delimiter, [occurrence], [match_mode], [if_not_found])
+- **Formula:** TEXTBEFORE(text, delimiter, [occurrence], [match_mode], [match_end], [if_not_found])
   - `text` is the original text string.
   - `delimiter` specifies the character or substring before which text will be extracted.
   - `occurrence` (optional) specifies which occurrence of the delimiter should be used. Defaults to 1 (first
     occurrence). Negative values search for occurrences from the end of the text.
   - `match_mode` (optional) specifies case-sensitive matching (0 or omitted for case-sensitive, 1 for case-insensitive).
+  - `match_end` (optional) treats the end of the text as a delimiter too when it is 1. Defaults to 0.
   - `if_not_found` (optional) is the value to return if the delimiter is not found. Defaults to an error if not
     provided.
 
@@ -611,7 +625,7 @@ occurrence.
   - `=TEXTBEFORE("hello-world-excel", "-", 1)` returns `"hello"` (text before the first occurrence of `"-"`).
   - `=TEXTBEFORE("hello-world-excel", "-", 2)` returns `"hello-world"` (text before the second occurrence of `"-"`).
   - `=TEXTBEFORE("hello-world", "-", -1)` returns `"hello"` (text before the last occurrence of `"-"`).
-  - `=TEXTBEFORE("hello-world", "|", 1, , "Not Found")` returns `"Not Found"` (delimiter not found, so returns the
+  - `=TEXTBEFORE("hello-world", "|", 1, , , "Not Found")` returns `"Not Found"` (delimiter not found, so returns the
     fallback value).
   - `=TEXTBEFORE("HELLO-WORLD", "-", 1, 1)` returns `"HELLO"` (case-insensitive match).
 
