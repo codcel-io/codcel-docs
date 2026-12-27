@@ -255,6 +255,8 @@ A formula with one cell of the table can therefore disagree with a total of the 
 
 **Nearest value.** `VLOOKUP`, `MATCH` and `LOOKUP` without an exact match find the nearest value down the table's rows, whatever order they are in. That is Excel's result when the column is sorted. When it is not, Excel's result depends on the order of the rows, which the database does not keep.
 
+**Codes kept as text.** If every cell of a column is text, it is compared as Excel does: the text `"7"` is not equal to the number 7. Compare it with `"7"`, not 7. A column whose texts are all numbers, such as `"001"` and `"002"`, is stored as numbers and loses its leading zeros. Give one row a code with a letter to keep the column as text.
+
 **Ranges of the same size.** `SUMIFS(Other!K2:K5, Data!A2:A5, "x")` pairs the rows of the table with cells that are not in it. Excel gives `#VALUE!` once the two have a different number of rows. So does the generated code for `SUMIFS`, `COUNTIFS`, `AVERAGEIFS`, `MAXIFS` and `MINIFS`. For `SUMPRODUCT`, `FILTER` and `XLOOKUP` it pairs them in order, or gives an error. An empty table counts as one blank row. Codcel warns about these formulas ([T43](./error-codes.md)). Use columns of the CRUD table for every range.
 
 ### Generated Tests
