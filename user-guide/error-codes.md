@@ -394,6 +394,26 @@ These codes appear when generating code for a specific output target:
 
 ---
 
+### L38 - CRUD table column without a usable heading
+
+**Type:** Warning
+
+**Message:** Column {letters} of CRUD table '{name}' has no heading that can be a name; it is named '{column}'
+
+**Fix:** The heading is blank, a number, a formula or has no letters or digits from the English alphabet. Codcel names the column after its sheet and letter, so its data and the formulas that read it still work. Type a heading to choose the name. If the row that Codcel reads as headings has data in it, start the range in the table's mark at the row with the headings.
+
+---
+
+### L39 - Repeated heading in a CRUD table
+
+**Type:** Warning
+
+**Message:** Column {letters} of CRUD table '{name}' has the heading of another column, '{heading}'; it is named '{column}'
+
+**Fix:** Two columns of the table have the same heading, or headings that give the same name, such as `Unit Cost` and `UnitCost`. The first keeps the name and the others have a number after it: `fee`, `fee_2`. The formulas that read them still work. Give each column its own heading to choose the names: if you add or move columns with the same heading later, the numbers can change.
+
+---
+
 ## Common Parser Codes (P)
 
 ### P1 - Invalid cell reference

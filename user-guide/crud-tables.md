@@ -229,6 +229,8 @@ Example:
 
 > Note: If a column is optional, the first row must contain a value so Codcel can infer the data type.
 
+> Note: A column without a usable heading is named after its sheet and letter, for example `persons_column_c`, and Codcel warns about it ([L38](./error-codes.md)). When columns have the same heading, the first keeps the name and the others have a number after it, such as `fee_2` ([L39](./error-codes.md)). Type a different heading for each column to choose the names.
+
 ---
 
 ## Formulas That Read a CRUD Table
