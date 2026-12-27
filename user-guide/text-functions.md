@@ -55,16 +55,11 @@ Converts an array of values into a single text string or a vertical array in a s
   - `array` is the range or array of values to convert to text.
   - `format` is an optional parameter specifying the output format:
     - `0` (default): Produces a single text string with values separated by commas (horizontal array).
-    - `1`: Produces a vertical array with values separated by line breaks.
+    - `1`: Produces the array as a formula has it, with text in quotes.
 
 - **Example Usage:**
-  - `=ARRAYTOTEXT({1,2,3})` returns `"1,2,3"`.
-  - `=ARRAYTOTEXT({1;2;3}, 1)` returns:
-    ```
-    1
-    2
-    3
-    ```
+  - `=ARRAYTOTEXT({1,2,3})` returns `1, 2, 3`.
+  - `=ARRAYTOTEXT({1;2;3}, 1)` returns `{1;2;3}`.
   - `=ARRAYTOTEXT(A1:C1)` returns a comma-separated string of values in the range `A1:C1`.
 
 ## C

@@ -35,13 +35,13 @@ formats.
    ```excel
    =ARRAYTOTEXT(A1:C1)
    ```
-    - If `A1:C1` contains `{1, 2, 3}`, the function outputs: `"1 2 3"`
+    - If `A1:C1` contains `{1, 2, 3}`, the function outputs: `1, 2, 3`
 
 2. **Explicit Format with `ARRAYTOTEXT`:**
    ```excel
    =ARRAYTOTEXT(A1:C1, 1)
    ```
-    - If `A1:C1` contains `{1, 2, 3}`, the function outputs: `"{1,2,3}"`  
+    - If `A1:C1` contains `{1, 2, 3}`, the function outputs: `{1,2,3}`  
       (the array is explicitly represented with curly braces and commas.)
 
 3. **Multi-dimensional Array Example (Explicit Format):**
@@ -53,14 +53,14 @@ formats.
       1 2 3
       4 5 6
       ```
-      The function outputs: `"{1; 2; 3; 4; 5; 6}"`  
+      The function outputs: `{1,2,3;4,5,6}`  
 
 4. **Default Behavior Omission of `format`:**
    ```excel
    =ARRAYTOTEXT(A1:C2)
    ```
     - Uses the implicit format.  
-      If `A1:C2` contains: `{1, 2, 3; 4, 5, 6}`, this outputs: `"1 2 3 4 5 6"`
+      If `A1:C2` contains: `{1, 2, 3; 4, 5, 6}`, this outputs: `1, 2, 3, 4, 5, 6`
 
 ### Notes:
 
@@ -69,5 +69,6 @@ formats.
 - When using **explicit format** (`1`), the output will always use text syntax representation that respects array
   notation (e.g., `{}` for arrays, commas for columns, semicolons for rows).
 - This function is particularly useful for debugging array formulas or visualizing results of dynamic arrays.
-- If the array is empty, the function returns an empty string (`""`).
+- An error in the array is written as text, such as `#N/A`. A single error is the result itself.
+- Where the comma is the decimal separator, `; ` comes between the values, and `\` between the columns in the explicit format.
 - Implicit format is more user-friendly, while explicit format is better for precise data representations.

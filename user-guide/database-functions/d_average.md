@@ -28,6 +28,6 @@ The `DAVERAGE` function returns the arithmetic mean of the values in a column of
 
 - Returns **0** when no rows match the criteria (matches Excel).
 - Non-numeric cells in the field column are ignored.
-- Comparison operators (`>`, `>=`, `<`, `<=`, `<>`, `=`) and wildcards (`*`, `?`) supported in criteria values.
+- Comparison operators (`>`, `>=`, `<`, `<=`, `<>`, `=`) and wildcards (`*`, `?`) supported in criteria values. Text without an operator finds the text that starts with it: `Al` finds `Alice`, and `=Al` only `Al`.
 
 > **Related**: [`DSUM`](d_sum.md), [`DCOUNT`](d_count.md), [`AVERAGEIF`](../conditional-functions/average_if.md).

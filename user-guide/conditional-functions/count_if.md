@@ -24,8 +24,11 @@ The `COUNTIF` function in Excel is used to count the number of cells within a ra
 3. `=COUNTIF(C1:C10, D1)` would count all the cells in `C1:C10` that match the content of cell `D1`.
 
 ### Usage Notes:
-- The `criteria` can include wildcards such as `?` (to represent any single character) and `*` (to represent any sequence of characters) when you want to match patterns.
+- The `criteria` can include wildcards such as `?` (to represent any single character) and `*` (to represent any sequence of characters) when you want to match patterns. They find only text: `"1*"` does not count the number 12. A `~` before `*`, `?` or `~` makes it an ordinary character.
 - `COUNTIF` is case-insensitive, meaning it treats uppercase and lowercase letters as the same.
 - The function can be used for both numeric and text data, as well as for more complex criteria involving text strings, dates, and functions.
+- A number stored as text counts as that number: `=COUNTIF(A1:A10, 7)` counts the text `"7"` too. The `=` operator is different: `"7"=7` is `FALSE`.
+- `"<>"` counts every cell that isn't blank. An error counts the cells with the same error: `=COUNTIF(A1:A10, #N/A)`.
+- A range or an array of criteria gives a count for each: `=COUNTIF(A1:A10, D1:D3)` gives three results. `COUNTIFS`, `SUMIFS`, `AVERAGEIFS`, `MAXIFS` and `MINIFS` do the same, so `=SUM(COUNTIFS(A1:A10, {"x","y"}))` counts both.
 
 > **Note**: For criteria that involve multiple conditions across different ranges, you would use the `COUNTIFS` function, which is the plural version capable of handling multiple criteria.

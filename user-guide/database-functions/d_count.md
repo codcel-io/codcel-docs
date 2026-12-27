@@ -29,6 +29,6 @@ The `DCOUNT` function counts the numeric cells in a column of a database for row
 - Text and empty cells in the field column are **not** counted.
 - Use [`DCOUNTA`](d_count_a.md) when you want to count non-empty cells regardless of type.
 - Returns **0** when no rows match the criteria.
-- Comparison operators and wildcards supported in criteria values.
+- Comparison operators and wildcards supported in criteria values. Text without an operator finds the text that starts with it: `Al` finds `Alice`, and `=Al` only `Al`.
 
 > **Related**: [`DCOUNTA`](d_count_a.md), [`COUNTIF`](../conditional-functions/count_if.md).

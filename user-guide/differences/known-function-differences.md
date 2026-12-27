@@ -31,6 +31,12 @@ Two known gaps remain:
 - **Colour codes are parsed and discarded.** `[Red]#,##0.00` formats the number correctly but the colour has nowhere to go, since `TEXT` returns a string rather than a styled cell.
 - **Grouping is always by three digits.** Locales that group by lakh — CLDR gives Hindi `#,##,##0.00` — are rendered with uniform three-digit groups.
 
+### Comparing the order of text
+
+`=`, `<>`, `<`, `<=`, `>` and `>=` follow Excel: the case of text is ignored, and values of different types are never equal, so `"7"=7` and `TRUE=1` are `FALSE`. Numbers come before text, and text before `TRUE` and `FALSE`.
+
+Which text comes first can differ. Codcel goes by the characters, and Excel by the order of the computer's language, which skips hyphens and sorts accented letters with the plain ones. For example, `"co-op"<"coop"` is `TRUE` in Codcel and `FALSE` in Excel.
+
 ### TOCOL / TOROW
 
 The optional `ignore` argument filters blank values only. Codcel does not track error values as a filterable

@@ -27,6 +27,6 @@ The `DMIN` function returns the smallest numeric value in a column of a database
 
 - Returns **0** when no rows match (matches Excel behavior).
 - Non-numeric cells in the field column are ignored.
-- Comparison operators and wildcards supported in criteria values.
+- Comparison operators and wildcards supported in criteria values. Text without an operator finds the text that starts with it: `Al` finds `Alice`, and `=Al` only `Al`.
 
 > **Related**: [`DMAX`](d_max.md), [`MINIFS`](../statistical-functions/min_ifs.md).

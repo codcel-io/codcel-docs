@@ -63,7 +63,6 @@ This formula filters the range `A1:B10` for rows where the sales amount in colum
 ## Supported include
 
 The second parameter in the `FILTER` function in Excel specifies the condition(s) that must be met for the filter to return a result. This can be a single condition or a combination of multiple conditions. 
-Currently not all conditions are supported, if it is not supported then (NOT SUPPORTED) is written next to it.
 Here's a list of potential conditions you could use in the second parameter:
 
 ## 1. Comparison Conditions
@@ -107,14 +106,15 @@ These conditions filter based on dates.
 ## 6. Errors Handling
 You can filter based on errors.
 
-- `ISERROR(A1:A10)`: Cells that contain errors   (NOT SUPPORTED)
-- `NOT(ISERROR(A1:A10))`: Cells that do not contain errors     (NOT SUPPORTED)
+- `ISERROR(A1:A10)`: Cells that contain errors
+- `NOT(ISERROR(A1:A10))`: Cells that do not contain errors
 
 ## 7. Non-Empty Numeric Conditions
 You can filter cells that contain numbers using the `ISNUMBER` function.
 
-- `ISNUMBER(B1:B10)`: Cells in `B1:B10` that contain numbers      (NOT SUPPORTED)
-- `NOT(ISNUMBER(B1:B10))`: Cells that do not contain numbers        (NOT SUPPORTED)
+- `ISNUMBER(B1:B10)`: Cells in `B1:B10` that contain numbers
+- `NOT(ISNUMBER(B1:B10))`: Cells that do not contain numbers
+- `ISTEXT(B1:B10)` and `ISBLANK(B1:B10)`: Cells that contain text, and blank cells
 
 ## 8. Using Functions for Conditions
 You can use Excel functions within the condition.
