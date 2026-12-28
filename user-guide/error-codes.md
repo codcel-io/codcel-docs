@@ -287,8 +287,9 @@ These codes appear when generating code for a specific output target:
 - The button {button} on {sheet} can't be clicked: its macro is {macro}, and {reason}
 - The output '{output}' ({cell}) can't be calculated after a macro, whose result has #VALUE! for it
 - A macro can't read or change these cells: {cells}
+- A macro can't write the formula {formula} to a cell: {reason}
 
-**Fix:** You see this only when you [convert macros](./vba/macros.md). A macro that was not converted has no `run_…` operation; the other macros are not affected. A macro that sets off an event procedure that was not converted stops there with error 1004, unless it turned events off. See [Events](./vba/macros.md#events). For a button that can't be clicked, assign it a `Sub` of the workbook that needs no arguments. See [Buttons](./vba/macros.md#buttons). A macro that uses one of the cells listed stops there with error 1004. See [What is not supported](./vba/macros.md#what-is-not-supported).
+**Fix:** You see this only when you [convert macros](./vba/macros.md). A macro that was not converted has no `run_…` operation; the other macros are not affected. A macro that sets off an event procedure that was not converted stops there with error 1004, unless it turned events off. See [Events](./vba/macros.md#events). For a button that can't be clicked, assign it a `Sub` of the workbook, with a number, a text or a logical value for each argument it needs (`'AddRow 5, "x"'`). See [Buttons](./vba/macros.md#buttons). A macro that uses one of the cells listed stops there with error 1004. So does one that writes the formula named, except to a cell that was saved with it: write the formula another way, or write its value. See [Writing formulas](./vba/macros.md#writing-formulas) and [What is not supported](./vba/macros.md#what-is-not-supported).
 
 ---
 

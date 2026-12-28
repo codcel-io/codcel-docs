@@ -29,7 +29,7 @@ These need Excel, Windows, files or a user. Generated code has none of them.
 | `FileSystemObject`'s file functions: `FileExists`, `OpenTextFile` | `the property or method FileExists` | Put the data in a sheet or [table](../tables.md) |
 | Windows API and other `Declare`d functions | `GetTickCount (a Declare'd function from kernel32)` | Remove the call. In a procedure the function calls, it [converts and raises error 453](./when-not-converted.md#dll-functions) |
 | Files: `Open`, `Print #`, `Line Input #`, `Close`, `Dir`, `FreeFile`, `Kill`, `FileLen` | `the 'Open' statement (file input/output)` | Put the data in a sheet or [table](../tables.md) |
-| `InputBox`, and `MsgBox` when its answer is used | `If MsgBox("Go on?", vbYesNo) = vbYes` | Make the value or the answer an input. A [`MsgBox` whose answer isn't used](objects.md#msgbox) is converted |
+| `InputBox`, and `MsgBox` when its answer is used | `If MsgBox("Go on?", vbYesNo) = vbYes` | Make the value or the answer an input. A [`MsgBox` whose answer isn't used](objects.md#msgbox) is converted, and a [macro](macros.md#message-and-input-boxes) takes the answers from its request |
 | `Shell`, `Environ`, `SendKeys`, `GetSetting` | `Shell` | Remove it, or make the value an input |
 | Setting the clock: `Date = …`, `Time = …` | `setting the system date (Date =)` | Remove it |
 | `Stop` | `Stop` | Remove it |
