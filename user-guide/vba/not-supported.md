@@ -76,6 +76,7 @@ The [123 supported functions](./functions.md) are the complete list. These are *
 | `Range("Table1")`, when the table is on a `T_` sheet | Pass the table's range from the formula |
 | `Range("Rolling")`, when the name is a formula (`OFFSET(…)`), a constant or in another workbook | `[Rolling]` for its value, or pass the range from the formula |
 | `Sheet1.Range("A1")` (a sheet's code name) in a workbook whose code names can't be read | `Worksheets("Sheet1").Range("A1")` |
+| A `Workbook` in an array or a `Collection`, or returned by a function | `ThisWorkbook`, or [a variable](macros.md#the-workbook-in-a-variable) |
 | `ThisWorkbook.Path`, `ThisWorkbook.FullName`, `Application.UserName` | Make the value an input |
 | `Application.Run` with a name worked out as the code runs | A `Select Case` of the names |
 | `Names(1)`, `Names.Count`, `For Each n In Names` | `Names("TaxRate")` |
