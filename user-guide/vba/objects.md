@@ -144,7 +144,9 @@ A function can read more of a cell than its value. These come from the workbook 
 | Member | Result |
 |---|---|
 | `r.Formula`, `r.FormulaR1C1` | The formula with its `=`. For a cell without one, its current value as text |
-| `r.HasFormula`, `r.HasArray`, `Application.IsFormula(r)` | |
+| `r.Formula2`, `r.Formula2R1C1` | As `Formula`. An error for a formula that Excel may show with an `@` |
+| `r.HasFormula`, `r.HasArray`, `r.SavedAsArray`, `r.HasSpill`, `Application.IsFormula(r)` | |
+| `r.SpillParent`, `r.SpillingToRange` | The cell with the [dynamic array formula](./macros.md#dynamic-array-formulas), and the cells it fills. Nothing where there is none |
 | `r.NumberFormat` | As in the Custom list of an English Excel |
 | `r.Text` | The current value in the cell's format. `General` rounds to the column's width, as in Excel |
 | `r.HorizontalAlignment`, `r.VerticalAlignment`, `r.WrapText`, `r.Locked` | |

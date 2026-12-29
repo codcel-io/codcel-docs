@@ -84,7 +84,7 @@ A sum of two whole-number literals or typed variables keeps their type. `32767 +
 | `If … ElseIf … Else`, on one line or several | Null counts as False |
 | `Select Case` | With lists, `1 To 5` and `Is > 5` |
 | `For … To … Step … Next` | The end and the step are evaluated once, as in VBA |
-| `For Each … In` | Over arrays, ranges, collections and a dictionary's keys |
+| `For Each … In` | Over arrays, ranges, collections, a dictionary's keys and some of the sheets (`Worksheets(Array("A", "B"))`). When the loop has gone through all of them, its variable is Nothing, or Empty for a Variant |
 | `Do While`, `Do Until`, `Loop While`, `Loop Until`, `While … Wend` | |
 | `With` | On ranges, sheets, objects and user-defined types |
 | `Exit For`, `Exit Do`, `Exit Function`, `Exit Sub` | |

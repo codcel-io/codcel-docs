@@ -299,7 +299,7 @@ These codes appear when generating code for a specific output target:
 
 **Message:** These macros change how cells look, which their results don't have: {macros}
 
-**Fix:** Usually nothing. You see this only when you [convert macros](./vba/macros.md). A macro's result has the values of the cells it changed, not their colours, fonts, borders or widths. The rest of the macro runs as in Excel. If a colour or a font means something, have the macro write it in a cell too. See [Formatting](./vba/macros.md#formatting).
+**Fix:** Usually nothing. You see this only when you [convert macros](./vba/macros.md). A macro's result has the values of the cells it changed, not their colours, fonts, borders or widths, and nothing is printed. The rest of the macro runs as in Excel. If a colour or a font means something, have the macro write it in a cell too. See [Formatting](./vba/macros.md#formatting).
 
 ---
 
