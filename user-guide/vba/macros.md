@@ -74,7 +74,7 @@ You get back:
 | Field | What it holds |
 |---|---|
 | Your project's outputs | Every output, calculated after the macro. |
-| `changed_cells` | The sheet, address, type and value of each cell the macro changed, all as text. The type is `number`, `text`, `boolean`, `date`, `time`, `currency`, `error` or `empty`. A cell with a [formula the macro wrote](#writing-formulas) comes twice: first with the type `formula` and its text, then with its value. |
+| `changed_cells` | The sheet, address, type and value of each cell the macro changed, all as text. The type is `number`, `text`, `boolean`, `date`, `time`, `currency`, `error` or `empty`. A cell with a [formula the macro wrote](#writing-formulas) comes twice: first with the type `formula` and its text, then with its value. A [name or a table whose cells changed](#deleting-and-inserting-rows-columns-and-cells) has the type `name` or `table`: its address is where it is now, and its value is what it is called. A name the macro deleted has no sheet and no address. After a macro [adds, renames, moves or deletes a sheet](#adding-copying-renaming-moving-and-deleting-sheets), every sheet comes once with the type `sheet`, in order: its value is the name it was saved with, empty for a new one. |
 | `messages` | The text of each `MsgBox`, and of each box that asks something, in order. |
 | `error_number`, `error_text` | The VBA error that stopped the macro, or `0`. |
 | `output_errors` | Why an output is `null`, one line for each: a macro can leave text where an output has always been a number, or make its formula fail. |
@@ -157,7 +157,7 @@ The response has:
 | Field | What it holds |
 |---|---|
 | `outputs` | Every output, calculated after the macro. |
-| `changed_cells` | The sheet, address, type and value of each cell the macro changed. The type is `number`, `text`, `boolean`, `date`, `time`, `currency`, `error` or `empty`. A cell with a [formula the macro wrote](#writing-formulas) comes twice: first with the type `formula` and its text, then with its value. |
+| `changed_cells` | The sheet, address, type and value of each cell the macro changed. The type is `number`, `text`, `boolean`, `date`, `time`, `currency`, `error` or `empty`. A cell with a [formula the macro wrote](#writing-formulas) comes twice: first with the type `formula` and its text, then with its value. A [name or a table whose cells changed](#deleting-and-inserting-rows-columns-and-cells) has the type `name` or `table`: its address is where it is now, and its value is what it is called. A name the macro deleted has no sheet and no address. After a macro [adds, renames, moves or deletes a sheet](#adding-copying-renaming-moving-and-deleting-sheets), every sheet comes once with the type `sheet`, in order: its value is the name it was saved with, empty for a new one. |
 | `messages` | The text of each `MsgBox`, and of each box that asks something, in order. |
 | `error_number`, `error_text` | The VBA error that stopped the macro, or `0`. |
 
@@ -206,13 +206,19 @@ Codcel reads buttons from `.xlsx`, `.xlsm` and `.xlsb` workbooks, and ActiveX bu
 - Copy cells with `Copy`, `Paste` and `PasteSpecial`, including `Transpose`, `SkipBlanks` and `Operation`.
 - Fill cells with `FillDown`, `FillRight`, `FillUp`, `FillLeft` and `AutoFill`.
 - Sort with `Range.Sort` or a sheet's `Sort` object, and call `RemoveDuplicates`.
-- Move cells with `Cut` and `Paste`, or `Cut Destination:=`, if no formula refers to them or to the cells they go to.
+- Move cells with `Cut` and `Paste`, or `Cut Destination:=`. Formulas that refer to them [follow](#deleting-and-inserting-rows-columns-and-cells).
+- [Delete and insert](#deleting-and-inserting-rows-columns-and-cells) rows, columns and cells.
 - Search with `Find`, `FindNext` and `FindPrevious`, and change text with `Replace`. As in Excel, a search starts from the settings of the one before it.
-- Reach the blank cells, constants, formulas or last cell of a range with `SpecialCells`.
+- Reach the blank cells, constants, formulas, visible cells or last cell of a range with `SpecialCells`.
+- Filter with `AutoFilter`, and hide and show rows and columns.
 - Merge and unmerge cells.
 - Read a formula cell after a write. It is calculated from the cells as they are at that moment.
 - Overwrite a formula with a value.
+- [Add, copy, rename, move and delete sheets](#adding-copying-renaming-moving-and-deleting-sheets).
+- [Add, change and delete names](#names).
+- [Protect and unprotect](#protected-sheets) sheets and the workbook.
 - [Write a formula](#writing-formulas) whose text is in the macro's code, also with row numbers, values and sheet names added while it runs.
+- [Evaluate a formula](#evaluate) with `Evaluate("SUM(B2:B" & n & ")")` or `[SUM(B2:B9)]`.
 - Turn automatic calculation off with `Application.Calculation = xlCalculationManual`. Formulas then keep their old values until `Calculate`, `Application.CalculateFull`, a sheet's or a range's `Calculate`, or automatic calculation again.
 - Set off the workbook's [event procedures](#events).
 - Read a shape's `Name`, `TopLeftCell`, `BottomRightCell` and text: `Shapes("Button 1")`, `Buttons("Button 1").Caption`.
@@ -229,6 +235,8 @@ What a macro does runs the workbook's event procedures, in Excel's order:
 | Other cells are selected | `Worksheet_SelectionChange` | `Workbook_SheetSelectionChange` |
 | A sheet becomes active | `Worksheet_Activate` | `Workbook_SheetActivate` |
 | A sheet is no longer active | `Worksheet_Deactivate` | `Workbook_SheetDeactivate` |
+| A sheet is added | | `Workbook_NewSheet` |
+| A sheet is about to be deleted | `Worksheet_BeforeDelete` | `Workbook_SheetBeforeDelete` |
 
 `Application.EnableEvents = False` turns them off, as in Excel. Every run starts with events on and automatic calculation. The inputs you give don't raise events, and neither do the `changed_cells` of an earlier run.
 
@@ -242,8 +250,8 @@ Other events, such as `Worksheet_Calculate`, `BeforeDoubleClick` and `Workbook_B
 
 A macro can write a formula to any cell when the text of the formula is in its code. The cells it goes to can be worked out while the macro runs, and so can these parts of the text:
 
-- row numbers, and with `FormulaR1C1` column numbers too;
-- numbers (`"=B2*" & rate`);
+- row numbers, the letters of a column, and with `FormulaR1C1` column numbers;
+- numbers and logical values (`"=B2*" & rate`, `"=IF(B2>0," & flag & ",0)"`);
 - texts in quotes (`"=COUNTIF(D:D,""" & region & """)"`);
 - sheet names (`"='" & ws.Name & "'!B2"`).
 
@@ -273,6 +281,9 @@ For Each col In Array("B", "C", "F")
     Cells(last + 1, col).Formula = "=SUM(" & col & "2:" & col & last & ")"
 Next col
 
+Set units = Range("B2", Cells(last, 2))
+Range("D1").Formula = "=SUM(" & units.Address & ")"
+
 ReDim parts(2 To last)
 For i = 2 To last
     parts(i) = "B" & i & "*C" & i
@@ -283,7 +294,7 @@ Range("H3").Formula = "=" & Join(parts, "+")
 Codcel follows the variable through assignments, `If`, `Select Case`, loops, `IIf`, `Left`, `Right`, `Mid`, `Trim`, `Replace`, `Chr`, `Split`, `Join` and `Array`, and prepares each formula the macro may write:
 
 - When the code says how often a loop runs (`For i = 1 To 12`), the formula gets all of its parts, up to 1,000 rounds. When it doesn't (`For i = 2 To last`, `Do While`, `For Each ws In Worksheets`), Codcel prepares a formula for each number of rounds up to 20. A macro that goes round more often stops with error 1004 when it writes the formula. For long columns, write a range (`"=SUM(B2:B" & last & ")"`) instead of a list of cells.
-- An array can be filled item by item, grown with `ReDim Preserve`, joined, and read in another loop. It can have two or three dimensions: `"=" & parts(i, 1) & "*" & parts(i, 2)`.
+- An array can be filled item by item, grown with `ReDim Preserve`, joined, and read in another loop. It can have two or three dimensions (`"=" & parts(i, 1) & "*" & parts(i, 2)`), or hold other arrays: `rows(i) = Array("B" & i, "C" & i)`, then `rows(i)(0)`. `Static` arrays and arrays of any type work too.
 - A `Collection` or `Dictionary` can hold the parts, also by a key from a cell, such as one formula for each region:
 
     ```vba
@@ -315,6 +326,7 @@ Codcel follows the variable through assignments, `If`, `Select Case`, loops, `II
     End Sub
     ```
 
+- The address of cells can be part of the text: `rng.Address`, with or without its `$` signs, of a variable, `Selection`, `ActiveCell`, a cell of `For Each`, or what `Offset`, `Resize`, `End`, `CurrentRegion` or `Find` gives. So can the letters of a column that the macro works out, such as `Split(Cells(1, c).Address, "$")(1)`, `Chr(64 + c)` or a letter read from a cell.
 - Where the parts differ from one round to the next (`+` in one, `-` in another), there can be very many formulas. Codcel prepares about 200 for each place in the code.
 
 `Formula`, `FormulaR1C1`, `Formula2`, `Value` and the default property all work, and so does a text put together from constants (`"=B2*" & TAX`). The macro can read the formula and its value, copy it, fill it down, sort it, clear it or replace it with its value. The cell takes the number format Excel gives it, so `=E2+30` is a date when E2 is one.
@@ -327,22 +339,212 @@ As in Excel, an array declared `As String`, or made by `Split`, is written to ce
 
 Codcel makes the calculation for each formula when it generates the code, so these stop the macro with error 1004:
 
-- a text that gets anything else while the macro runs: a column letter that isn't in the code, an operator, a function, a logical value, a date that isn't in quotes, or `Range.Address`. For a column, write the formula with `FormulaR1C1`. For a date, use `CLng(d)` or `DATE(…)`;
+- a text that gets anything else while the macro runs: an operator, a function, or a date that isn't in quotes. For a date, use `CLng(d)` or `DATE(…)`;
 - a number written with a decimal comma. `Formula` needs a point in Excel too;
-- a text whose parts come from elsewhere: an array of arrays, a `Static` array, a method of a class module, or a procedure that calls itself;
+- a text whose parts come from elsewhere: a method of a class module, or a procedure that calls itself;
 - `FormulaArray`, and formulas that give several values or spill, such as `FILTER` and `UNIQUE`;
 - a range where Excel would take one of its cells, such as `=B2:B9*2`;
-- `OFFSET`, `INDIRECT`, `SUBTOTAL`, `AGGREGATE`, `CELL`, `LET`, `LAMBDA` and the workbook's own VBA functions;
+- `SUBTOTAL` and `AGGREGATE` as a part of a longer formula;
+- `OFFSET`, `INDIRECT`, `CELL`, `LET`, `LAMBDA` and the workbook's own VBA functions;
 - a name that belongs to one sheet, or that refers to a formula, and names or tables that the macro makes itself;
 - a range that grows with the row (`$B$2:B2`), or whose last row the macro works out, in a function that can't have one. These can: `SUM`, `COUNT`, `COUNTA`, `COUNTBLANK`, `AVERAGE`, `MIN`, `MAX`, `PRODUCT`, `SUMPRODUCT`, `SUMSQ`, the `…IF` and `…IFS` functions of these, `VLOOKUP`, `HLOOKUP`, `LOOKUP`, `XLOOKUP`, `MATCH`, `XMATCH`, `INDEX`, `RANK`, `LARGE`, `SMALL`, `MEDIAN`, `MODE`, `STDEV`, `VAR`, `PERCENTILE`, `QUARTILE`, `AND`, `OR`, `CONCAT`, `TEXTJOIN`, `NPV` and `IRR`.
 
 Warning [T47](../error-codes.md#t47-a-macro-was-not-converted-or-cant-use-a-cell) names each formula in the code that can't be written, and why. It has `…` where something is added. A text that gets anything not in the list above isn't named, and neither is one of several that a macro may build up when another of them can be written. A formula that refers to itself, or that counts the blank cells of a whole column, stops the macro when it is calculated, whatever its `On Error` says.
 
+### Evaluate
+
+`Evaluate(text)`, `Application.Evaluate`, `ws.Evaluate` and `[text]` calculate a formula without putting it in a cell. The text can be put together while the macro runs, as when [writing formulas](#writing-formulas):
+
+```vba
+total = Evaluate("SUM((A2:A" & n & "=""North"")*(B2:B" & n & "))")
+price = Evaluate("INDEX(C2:C" & n & ",MATCH(1,(A2:A" & n & "=""" & who & """)*(B2:B" & n & "=7),0))")
+Range("A2:A" & n).Value = Evaluate("UPPER(A2:A" & n & ")")
+```
+
+- **Array formulas:** as in Excel, the text is calculated as an array formula, so conditions on whole ranges work, and it can give an array. `IF`, `IFERROR`, `NOT`, `COUNTIF`, `MATCH`, the `IS…` functions and the common functions of text, dates and rounding take a range where they expect a value.
+- **Cells:** a text that is an address or a name gives the cells themselves, and so does `INDEX(cells, row, column)`.
+- **Errors:** an error value, such as `#N/A` when `MATCH` finds nothing, is returned. Test it with `IsError`. A text of more than 255 characters gives `#VALUE!`, as in Excel.
+
+The macro stops with error 1004, which `On Error` can't hide, for:
+
+- a text Codcel doesn't find by reading the code, or with a function it can't calculate for a formula a macro writes. Warning [T47](../error-codes.md#t47-a-macro-was-not-converted-or-cant-use-a-cell) names those it can tell;
+- another function than those above with a range where it expects a value, such as `DATEVALUE(A2:A9)`, and a calculation cell by cell with whole columns, such as `(A:A="x")*1`;
+- `IF`, `CHOOSE`, `XLOOKUP` and the like when the whole text is one of them and it gives cells (`IF(A1>1,B1,C1)`): Excel returns the cells, not their values;
+- two ranges of different sizes that are calculated with cell by cell, when the macro works out their size.
+
 ### Formulas that are copied, filled or sorted
 
-A formula the workbook was saved with can only go in a cell that had the same one then, comparing relative references: `=A2*2` in B2 is the same as `=A3*2` in B3. So a macro that clears a column and fills its formulas down again works. One that fills them further down stops with error 1004, unless the formula's text is also [in the macro's code](#writing-formulas). `PasteSpecial Paste:=xlPasteValues` always works.
+A macro can copy a formula the workbook was saved with to any other cell, fill it further down, sort it, or give its text to another cell (`Range("D9").FormulaR1C1 = Range("D2").FormulaR1C1`). Its relative references move with it, as in Excel. So a macro that copies the last row to the next one and changes its inputs works.
+
+These stop the macro with error 1004:
+
+- a copy of a formula that Codcel can't calculate for any cell: the list under [Writing formulas](#writing-formulas) says which. It can still go back in the cells that had it when the workbook was saved, comparing relative references: `=A2*2` in B2 is the same as `=A3*2` in B3;
+- a copy whose references would be outside the sheet. Excel writes `#REF!` in the formula there;
+- a formula that isn't among the 500 different ones Codcel prepares, when the workbook has more. Those of the most cells come first.
+
+`PasteSpecial Paste:=xlPasteValues` always works.
 
 Macros that move cells need an `.xlsx` or `.xlsm` workbook, because Codcel doesn't read this from the other formats.
+
+### Deleting and inserting rows, columns and cells
+
+`Delete` and `Insert` work on rows, columns and ranges of cells, with `Shift` and `CopyOrigin`:
+
+```vba
+For i = Cells(Rows.Count, 1).End(xlUp).Row To 2 Step -1
+    If Cells(i, 4).Value = "done" Then Rows(i).Delete
+Next i
+
+Range("A2:A" & last).SpecialCells(xlCellTypeBlanks).EntireRow.Delete
+Rows(4).Copy
+Rows(5).Insert Shift:=xlDown
+```
+
+As in Excel, the cells after them move with their formats, and every formula of the workbook that refers to them changes: `=SUM(D2:D9)` becomes `=SUM(D2:D8)`. `Range` variables move with their cells, and one whose cells are deleted gives error 424 when it is used. Every formula with a new text is in `changed_cells`.
+
+An output of the project keeps its address. When a macro deletes row 3, the output for D5 has what is in D5 afterwards, which was in D6.
+
+Codcel first checks that everything can follow. If not, the macro stops with error 1004 and no cell is changed:
+
+- a formula would get `#REF!`, because all the cells it refers to are deleted. Clear them instead (`ClearContents`), or delete the formula first;
+- an array formula or a merged cell would be divided or changed;
+- a name would change that belongs to one sheet, that another name or an array formula uses, or that a VBA function called from a cell reads;
+- a formula refers to cells that Codcel can't tell before it runs, such as `INDIRECT`;
+- a formula would get a text that Codcel can't calculate: the list under [Writing formulas](#writing-formulas) says which.
+
+Names of the workbook follow: after `Rows(4).Delete`, `Units` is `Data!B2:B7` instead of `Data!B2:B8`, in formulas and in the macro. `changed_cells` has each name with new cells, so the next macro finds them there.
+
+`Cut` works the same way. Formulas and names that refer to all of the cells that were cut follow them to the new place, also on another sheet. Whole rows or columns that were cut can be inserted elsewhere on their sheet:
+
+```vba
+Rows(8).Cut
+Rows(3).Insert
+```
+
+This stops the macro when the rows are in a table, or when a formula refers to a range that starts or ends among them.
+
+### Names
+
+A macro can give a name to cells, move a name to other cells and delete one:
+
+```vba
+ThisWorkbook.Names.Add Name:="Items", RefersTo:="=Data!$A$2:$A$" & lastRow
+Range("A2:B5").Name = "Stock"
+ThisWorkbook.Names("Items").RefersTo = "=Data!$A$2:$A$20"
+ThisWorkbook.Names("Items").Delete
+```
+
+- **`RefersTo`** is a `Range`, or a text with an absolute address (`=Data!$A$2:$A$20`). `RefersToR1C1` works too.
+- **A name that formulas use** can get other cells. The formulas are calculated again with them, so an output that uses the name changes.
+- **`changed_cells`** has each name that is new, changed or deleted, so the next macro finds them as they are.
+
+The macro stops with error 1004 when:
+
+- the name gets a constant, a formula, several areas or an address without `$`, or belongs to one sheet (`Data!Items`);
+- it changes or deletes a name that another name, a table or an array formula uses, or that a VBA function called from a cell reads;
+- it deletes a name that a formula of a cell uses, which would be `#NAME?` in Excel.
+
+A formula the macro writes can't use a name the macro has added. Use the address instead.
+
+### Adding, copying, renaming, moving and deleting sheets
+
+A macro can make a sheet, fill it and take it away again:
+
+```vba
+Application.DisplayAlerts = False
+On Error Resume Next
+Worksheets("Report").Delete
+On Error GoTo 0
+Set ws = Worksheets.Add(After:=Worksheets(Worksheets.Count))
+ws.Name = "Report"
+ws.Range("A1").Value = "Total"
+ws.Range("B1").Formula = "=SUM(Data!B2:B50)"
+```
+
+- **What works:** `Add` with `Before`, `After` and `Count`, `Name`, `Move` in the workbook, `Delete`, and `Visible`, with Excel's events. New sheets are called `Sheet1`, `Sheet2` and so on, as in a workbook just opened. A macro can add 100 sheets.
+- **In the result:** `changed_cells` has every sheet with the type `sheet`, in order, and then the cells. A sheet that isn't in the list was deleted. Give the list back as it is and the next macro finds the sheets there; `active_sheet` can be a new one.
+- **`Copy`** makes a copy in the workbook (`Worksheets("Template").Copy After:=Worksheets(Worksheets.Count)`), which is then the active sheet. It has the values, formulas, formats, hidden rows, filter and protection of the sheet. A formula that refers to its own sheet by name (`=Template!B2`) refers to the copy there. The copy is called `Template (2)`, or the next number that is free.
+- **`Delete`** doesn't ask. Excel asks whether to delete a sheet with cells in it unless `Application.DisplayAlerts` is `False`.
+- **Outputs** on a sheet that was deleted are `#REF!`.
+- Which sheets are hidden isn't part of the result.
+
+The macro stops with error 1004 in these cases:
+
+- it renames or deletes a sheet that a formula, a name or a table refers to or is on. Formulas that the macro itself wrote or copied, and names it added, get the new name, so a sheet it added or copied can always be renamed;
+- a formula in the workbook uses `SHEET`, `SHEETS`, `INDIRECT` or `CELL`, or refers to several sheets at once (`Jan:Mar!A1`), because its value may depend on the sheets;
+- it copies a sheet with a table, with event procedures or with cells that a name refers to, because Excel gives the copy its own;
+- it copies a sheet with an array formula, or with a formula that Codcel can't calculate for another cell: the list under [Writing formulas](#writing-formulas) says which;
+- it copies a sheet to a new workbook (`Copy` without `Before` or `After`), or adds a chart sheet;
+- it asks for the shapes or the `CodeName` of a copied sheet.
+
+### Protected sheets
+
+A sheet that was saved protected is protected when a macro runs, as in Excel. Writing to a locked cell gives error 1004, and `Unprotect` and `Protect` work as usual:
+
+```vba
+With Worksheets("Form")
+    .Unprotect "secret"
+    .Range("B2").Value = total
+    .Protect "secret", UserInterfaceOnly:=True
+End With
+```
+
+- **`Protect` and `Unprotect`** take a password, `UserInterfaceOnly` and the `Allow...` arguments. A wrong password is error 1004. `ProtectContents`, `ProtectDrawingObjects`, `ProtectScenarios` and `ProtectionMode` can be read.
+- **`Locked`** can be read and changed, and it goes along with cells that are copied, filled, cut or inserted.
+- **Events:** as in Excel, writing a value or formula to a locked cell sets off `Worksheet_Change`, although the cell doesn't change.
+- **`Replace`** changes nothing on a protected sheet and gives no error, as in Excel, even with `UserInterfaceOnly`.
+- **The workbook:** `ThisWorkbook.Protect` and `Unprotect` with `Structure`, and `ProtectStructure`. Adding, naming, moving, hiding and deleting sheets is error 1004 while it is on.
+- **Each run starts** with the protection that was saved. What a macro changes about it isn't part of the result.
+- **`UserInterfaceOnly`** isn't saved in a workbook, so many workbooks set it in `Workbook_Open`. When `Workbook_Open` or `Auto_Open`, or a procedure that one of them calls, names this argument, all sheets that were saved protected start with it, and you needn't run that macro first. What else those macros do needs a run, as always.
+- **Without a password:** when a macro leaves out a password that is needed, Excel asks the user for it. Here the macro stops with an error, whatever its `On Error` says.
+- **Inputs** can be given for locked cells too.
+
+Codcel doesn't know the protection of an `.xlsb` or `.xls` workbook, so nothing is protected there. Save it as `.xlsm`. A macro also stops when it writes to a locked cell on a protected sheet that has ranges some users may edit (**Allow Edit Ranges**).
+
+### Adding rows to a table
+
+A macro can add rows to a table and delete them:
+
+```vba
+With Worksheets("Sales").ListObjects("Sales").ListRows.Add
+    .Range(1, 1).Value = "Kiwi"
+    .Range(1, 2).Value = 10
+End With
+```
+
+As in Excel, a table also gets longer when a macro writes, pastes or fills just below it. The new rows get the formulas of its calculated columns, `Sales[Units]` in other formulas has the new rows, and so has a range of all of its rows, such as `Sales!C4:C7` or a name for it. `ListRows(2).Delete`, `DataBodyRange.Delete`, `RemoveDuplicates`, and rows of the sheet deleted or inserted in the table work too. `changed_cells` has each table with new cells.
+
+The macro stops with error 1004 where Excel would do something Codcel can't do:
+
+- a new column, from a value written just right of the table, or a new name for a column, from a value written over its heading;
+- a formula alone written just below the table. Write the row's values first;
+- new rows for a table without headings;
+- cutting cells of a table, and `RemoveDuplicates` in one with a row of totals or hidden rows;
+- copying all of a table with its headings and pasting more than its values, which makes a new table in Excel. Copy its `DataBodyRange`, or use `PasteSpecial xlPasteValues`;
+- `ListRows.Add` and `Delete` where a name of the kinds above, or an array formula, would change;
+- `ListColumns.Add`, `ListObjects.Add`, `Resize` and `Unlist`.
+
+### Filters and hidden rows
+
+A macro can filter a range, work with the rows that show, and turn the filter off:
+
+```vba
+Range("A1").AutoFilter Field:=2, Criteria1:="South"
+Range("A2:E" & last).SpecialCells(xlCellTypeVisible).Copy Worksheets("South").Range("A2")
+ActiveSheet.AutoFilterMode = False
+```
+
+- **Criteria:** a text or a number with or without `=`, `<>`, `>`, `>=`, `<` or `<=`, the wildcards `*`, `?` and `~`, two criteria with `xlAnd` or `xlOr`, an array with `xlFilterValues`, `xlTop10Items`, `xlBottom10Items`, `xlTop10Percent`, `xlBottom10Percent`, and above or below average with `xlFilterDynamic`. As in Excel, `=` and `<>` compare the text a cell shows, so `"=5"` doesn't find a 5 shown as `5.00`.
+- **The sheet:** `AutoFilterMode`, `FilterMode`, `ShowAllData`, and `AutoFilter` with its `Range`, `ApplyFilter` and `Filters(i).On`.
+- **Tables:** `ListObject.Range.AutoFilter`, `ListObject.AutoFilter` with the same members and `ShowAllData`, and `ShowAutoFilter`. As in Excel, a table has a filter of its own, which leaves its row of totals alone and isn't the sheet's: `ws.AutoFilterMode` is `False` and `ws.ShowAllData` works only when the active cell is in the table. Rows can't be inserted in a filtered table, and `EntireRow.Delete` works for one run of rows only: delete `DataBodyRange.SpecialCells(xlCellTypeVisible)` itself.
+- **While rows are filtered out**, Excel applies most statements to the rows that show: writing values and formulas, `ClearContents`, `Copy`, `FillDown`, `Replace` and `Delete`. So does the generated code. A `Delete` without `Shift` deletes the whole rows.
+- **`Sort`** leaves hidden rows where they are, and sorts the others.
+- **`End`** passes over hidden rows and columns, so `Cells(Rows.Count, 1).End(xlUp)` gives the last row that shows. It stops at the first and last row of a table even when they are hidden or blank, as in Excel.
+- **`SUBTOTAL` and `AGGREGATE`** are calculated again with the rows that are hidden at that point. This works for a formula that is one of these and nothing else, such as `=SUBTOTAL(109,C2:C50)`. If it is a part of a longer formula, the macro stops with an error. Put it in a cell of its own.
+
+The macro stops with error 1004 for a filter by colour or icon, a date given as text (`Criteria1:=">=" & CLng(d)` works), and removing duplicates in cells with hidden rows. The criteria of a filter that the workbook was saved with aren't known: the macro can read the visible rows and clear the filter, but not add to it. On a sheet with its own filter and a filtered table, `ws.FilterMode` and `ws.ShowAllData` stop the macro too: use the `AutoFilter` of the `ListObject`.
+
+Which rows are hidden isn't part of the result.
 
 ### Formatting
 
@@ -353,12 +555,13 @@ Statements that only change how cells look are accepted and have no effect on th
 These macros are not converted, or stop with an error when they get there:
 
 - writing a formula whose text Codcel can't find in the code, or that Codcel can't calculate (see [above](#writing-formulas));
-- copying or filling a formula of the workbook to a cell that didn't have it (see [above](#formulas-that-are-copied-filled-or-sorted));
-- inserting or deleting rows, columns or sheets, and copying a sheet;
-- `Cut` of cells that a formula refers to, or to such cells: Excel changes the formula, which generated code can't;
+- copying or filling some formulas of the workbook to a cell that didn't have them (see [above](#formulas-that-are-copied-filled-or-sorted));
+- copying some sheets, renaming or deleting one that formulas refer to (see [above](#adding-copying-renaming-moving-and-deleting-sheets)), and deleting, inserting or cutting cells where a name, a table or a formula can't follow (see [above](#deleting-and-inserting-rows-columns-and-cells));
+- adding columns to a table, and making or removing one (see [above](#adding-rows-to-a-table));
+- array formulas that a macro writes (`FormulaArray`);
 - `Replace` that changes a formula into one that isn't in the code;
-- `AutoFilter` and `TextToColumns`;
-- `Evaluate` of a formula, and `SpecialCells` for visible cells, comments, validation or conditional formats;
+- some filters (see [above](#filters-and-hidden-rows)), `AdvancedFilter` and `TextToColumns`;
+- `Evaluate` of some formulas (see [above](#evaluate)), and `SpecialCells` for comments, validation or conditional formats;
 - reading formats that the macro may have changed, such as borders or page settings;
 - `Application.InputBox` that asks for a formula or an array, or gets a number with a currency sign or a date;
 - the values of controls (`CheckBox1.Value`, `ControlFormat.Value`), and adding, deleting, selecting or counting shapes;
@@ -377,5 +580,5 @@ When a formula of the workbook reads whole columns (`SUM(A:A)`), or a macro writ
 - **Shapes that move.** Sorting the cells a shape is on moves the shape in Excel. Codcel doesn't follow it, so a macro that then asks for the shape's cells stops with error 1004. So does one that reads a shape's text after changing it.
 - **Outputs are always calculated.** When a macro ends with manual calculation still on, Excel leaves the formulas with their old values. The response's outputs are calculated from the changed cells.
 - **Settings last for one run.** `Calculation`, `EnableEvents`, `ScreenUpdating`, `DisplayAlerts`, `StatusBar` and `Cursor` go back to Excel's defaults for the next run.
-- **Formats** such as colours, fonts and column widths are not in the response. A number format counts: after `NumberFormat = "@"`, `"007"` stays text.
+- **Formats** such as colours, fonts and column widths are not in the response. A number format counts: after `NumberFormat = "@"`, `"007"` stays text, and `Text` gives what the cell shows with the format it has now.
 - **Headings.** When `Sort` or `RemoveDuplicates` is told to guess whether a table has headings (`xlGuess`) and every value in its first two rows is text, Excel looks at the formats. Codcel can't, so the macro stops with error 1004. Give `Header:=xlYes` or `xlNo`.

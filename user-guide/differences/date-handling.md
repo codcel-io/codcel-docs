@@ -65,9 +65,15 @@ Excel uses serial numbers to represent dates:
 | 1462 | 1 January 1904 |
 | 44927 | 1 January 2023 |
 
+### Blank cells and serial 0
+
+A blank cell is 0 in a date function, and Excel shows day 0 as 0 January 1900. With `A1` blank, `YEAR(A1)` is 1900, `MONTH(A1)` is 1, `DAY(A1)` is 0 and `EDATE(A1, 1)` is 31. Codcel gives the same results. Check for a blank cell first (`=IF(A1="","",YEAR(A1))`) if you don't want them.
+
+A number below 0 is no date: these functions give `#NUM!`.
+
 ### Serial 60
 
-`chrono`, which Codcel uses for date arithmetic, cannot represent 29 February 1900 because that day does not exist. Codcel therefore maps **serial 60 onto 28 February 1900**, the same day serial 59 maps to. The two serials are indistinguishable once converted, and converting back yields 59.
+`chrono`, which Codcel uses for date arithmetic, cannot represent 29 February 1900 because that day does not exist. The date functions know the day all the same: `DAY(60)` is 29, `WEEKDAY(60)` is Wednesday, and `TEXT(60, "d mmm")` is `29 Feb`. An input or output **typed as a date** has **28 February 1900** for serial 60, the same day as serial 59, and converting it back yields 59.
 
 This only matters for workbooks that store a literal serial 60, which in practice means workbooks doing deliberate arithmetic across February 1900.
 

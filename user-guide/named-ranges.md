@@ -32,6 +32,22 @@ For example, if you define a name `TaxRate` pointing to cell `B2`, a formula lik
 
 ---
 
+## References to Tables
+
+Formulas in an `.xlsx` or `.xlsm` workbook can refer to an Excel table by its name and columns, as in `=SUM(Sales[Total])`. Codcel replaces such a reference with the cells the table has in the workbook:
+
+| Reference | Cells |
+|---|---|
+| `Sales`, `Sales[#Data]` | All rows, without the headings and totals |
+| `Sales[Units]`, `Sales[[Units]:[Price]]` | One or several columns |
+| `[@Units]`, `Sales[@Units]` | The column's cell in the same row, for a formula beside or in the table |
+| `Sales[#All]`, `Sales[#Headers]`, `Sales[#Totals]` | The whole table, its headings or its totals row |
+| `Sales[[#Headers],[Units]]` | A part of these |
+
+This is about tables made with **Insert > Table**. The [tables](./tables.md) that Codcel reads from `T_` sheets, CSV or Parquet files are something else.
+
+---
+
 ## Best Practices
 
 - **Use descriptive names** -- named ranges make your Excel workbook more readable and Codcel's generated code more maintainable

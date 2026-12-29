@@ -60,17 +60,17 @@ If you want to use the European method for these same dates:
 =DAYS360(A1, A2, TRUE)
 ```
 
-This formula also returns `360`, but it treats the dates using European rules.
+This formula returns `359`: with European rules 31 December counts as the 30th.
 
 ### Example 3: End-of-Month Edge Case
 
-For US-specific handling of end dates like January 30 and February 28:
+With the US method, a start date on the last day of February counts as the 30th:
 
 ```plaintext
-=DAYS360(DATE(2023,1,30), DATE(2023,2,28))
+=DAYS360(DATE(2023,2,28), DATE(2023,3,31))
 ```
 
-This formula returns `30` if using the default US method.
+This formula returns `30`.
 
 ## Notes
 

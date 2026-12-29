@@ -24,7 +24,7 @@ These need Excel, Windows, files or a user. Generated code has none of them.
 |---|---|---|
 | `r.ClearContents`, and other methods that change cells: `Clear`, `Copy`, `Delete`, `Insert`, `Merge`, `Sort` | `the property or method ClearContents` | Remove it from the function. [Other writes](./differences.md#writing-to-cells) convert |
 | `ActiveCell`, `Selection` | `ActiveCell` | Pass the cell as an argument, or use `Application.Caller` |
-| `Evaluate` of text that isn't a constant: `Evaluate("SUM(A1:A" & n & ")")` | `Evaluate of a text put together as the code runs` | Call the function through `WorksheetFunction`. Constant text [converts](./objects.md#evaluate) |
+| `Evaluate` of text that isn't a constant: `Evaluate("SUM(A1:A" & n & ")")` | `Evaluate of a text put together as the code runs` | Call the function through `WorksheetFunction`. Constant text [converts](./objects.md#evaluate), and in a [macro](./macros.md#evaluate) both do |
 | `GetObject`, and `CreateObject` of anything but the [objects Codcel has](./objects.md): `Dictionary`, `RegExp`, the .NET lists and `FileSystemObject` | `CreateObject (Excel.Application)` | Write the logic in VBA |
 | `FileSystemObject`'s file functions: `FileExists`, `OpenTextFile` | `the property or method FileExists` | Put the data in a sheet or [table](../tables.md) |
 | Windows API and other `Declare`d functions | `GetTickCount (a Declare'd function from kernel32)` | Remove the call. In a procedure the function calls, it [converts and raises error 453](./when-not-converted.md#dll-functions) |
@@ -72,7 +72,7 @@ The [123 supported functions](./functions.md) are the complete list. These are *
 |---|---|
 | `r.FormulaLocal`, `r.Formula2`, `r.NumberFormatLocal` | `r.Formula`, `r.NumberFormat` |
 | `r.ColumnWidth`, `r.RowHeight`, `r.Borders`, `r.Style`, `r.DisplayFormat`, `r.PrefixCharacter`, `r.FormatConditions` | No replacement. Make what the format stands for a value in a cell |
-| Formulas, formats, hidden rows, comments and hyperlinks in an `.xlsb` or `.xls` workbook | Save the workbook as `.xlsm` |
+| Formulas, formats, hidden rows, comments, hyperlinks and, for macros, protection in an `.xlsb` or `.xls` workbook | Save the workbook as `.xlsm` |
 | `Range("Table1")`, when the table is on a `T_` sheet | Pass the table's range from the formula |
 | `Range("Rolling")`, when the name is a formula (`OFFSET(…)`), a constant or in another workbook | `[Rolling]` for its value, or pass the range from the formula |
 | `Sheet1.Range("A1")` (a sheet's code name) in a workbook whose code names can't be read | `Worksheets("Sheet1").Range("A1")` |

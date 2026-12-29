@@ -21,7 +21,7 @@ WEEKNUM(date, [return_type])
   - A date serial number.
   - A text date.
   - A result from other date functions like `DATE`.
-- **`return_type`**: (Optional) A numeric argument that determines the type of the week numbering system to use. Values range from 1 to 21.
+- **`return_type`**: (Optional) A numeric argument that determines the type of the week numbering system to use. The table below has the values.
 
 ## Returns
 
@@ -34,7 +34,7 @@ The `WEEKNUM` function returns an integer representing the week number for the s
 | **Return Type** | **Week Start Day**  | **Description**                             |
 |------------------|---------------------|---------------------------------------------|
 | `1` (Default)    | Sunday              | Weeks start on Sunday.                     |
-| `2`              | Monday              | ISO 8601 standard, weeks start on Monday.  |
+| `2`              | Monday              | Weeks start on Monday.                     |
 | `11`             | Monday              | Weeks start on Monday.                     |
 | `12`             | Tuesday             | Weeks start on Tuesday.                    |
 | `13`             | Wednesday           | Weeks start on Wednesday.                  |
@@ -42,7 +42,7 @@ The `WEEKNUM` function returns an integer representing the week number for the s
 | `15`             | Friday              | Weeks start on Friday.                     |
 | `16`             | Saturday            | Weeks start on Saturday.                   |
 | `17`             | Sunday              | Weeks start on Sunday.                     |
-| `21`             | Monday              | ISO standard with weeks starting on Monday.|
+| `21`             | Monday              | ISO 8601 weeks: week 1 has the first Thursday of the year. |
 
 ---
 
@@ -64,7 +64,7 @@ To use Monday as the start of the week:
 =WEEKNUM(DATE(2023, 10, 25), 2)
 ```
 
-This formula may return `44`, representing the week number when weeks start on Monday.
+This formula returns `44`, representing the week number when weeks start on Monday.
 
 ### Example 3: Week Start on Friday
 To use Friday as the start of the week:
@@ -73,7 +73,7 @@ To use Friday as the start of the week:
 =WEEKNUM(DATE(2023, 10, 25), 15)
 ```
 
-This formula may return `43`, representing the week number when weeks start on Friday.
+This formula returns `43`, representing the week number when weeks start on Friday.
 
 ---
 
@@ -89,7 +89,8 @@ This formula may return `43`, representing the week number when weeks start on F
 
 - If `return_type` is omitted, it defaults to `1` (weeks start on Sunday).
 - The `date` must be a valid Excel date; otherwise, the function will return a `#VALUE!` error.
-- Values for `return_type` not listed above will result in a `#VALUE!` error.
+- Values for `return_type` not listed above will result in a `#NUM!` error.
+- Except with `21`, the week with 1 January is week 1, however short it is.
 
 ---
 

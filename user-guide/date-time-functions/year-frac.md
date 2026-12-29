@@ -90,7 +90,7 @@ This formula will handle end-of-month scenarios differently compared to the US 3
 ## Notes
 
 - `start_date` and `end_date` must be valid Excel dates. If not, the function will return a `#VALUE!` error.
-- If `start_date` is later than `end_date`, the function will return a negative result.
+- If `start_date` is later than `end_date`, the result is the same as with the two dates the other way round.
 - The result depends on the selected `basis`, so choose a value that matches your specific financial or project
   calculation needs.
 

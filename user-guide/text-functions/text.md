@@ -71,4 +71,8 @@ especially useful for custom formatting of numeric and date/time values in dashb
   English one writes `"#,##0.00"`. Both forms are understood.
 - Currency prefixes such as `[$€-407]` and `[$$-409]` are honoured; the trailing
   hex locale id is ignored, since the locale is already known.
+- A half is rounded away from zero on the 15 digits Excel shows: `=TEXT(2.5, "0")` is `3` and `=TEXT(1.005, "0.00")` is
+  `1.01`. A negative number that rounds to zero has no minus: `=TEXT(-0.4, "0")` is `0`.
+- Sections can have conditions, as in `[>=1000]#,##0,"k";0`. A comma after the last digit divides by a thousand, also
+  after decimals: `=TEXT(1234567, "0.0,,")` is `1.2`.
 - Combine `TEXT` with other functions, such as `CONCAT`, `IF`, or `VALUE`, for dynamic formatting in complex workflows.

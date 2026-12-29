@@ -16,7 +16,7 @@ through dynamic calculations.
 
     DATE(year, month, day)
 
-- `year`: A positive or negative integer representing the year component of the date.
+- `year`: The year, up to 9999. As in Excel, 1900 is added to a year before 1900: `DATE(24, 1, 1)` is 1 January 1924.
 - `month`: An integer denoting the month (1 to 12). Values outside this range adjust the year and month accordingly.
 - `day`: An integer representing the day of the month. Similar to the month parameter, values beyond the month range
   impact the resulting month and year dynamically.
@@ -47,13 +47,13 @@ If you supply `month` or `day` values that exceed their typical range:
 
     =DATE(2023, 15, 32)
 
-This formula adjusts the input to correctly produce March 2, 2024, since January 32, 2024, corresponds to March 2, after
-adding the extra days and months.
+This formula gives April 1, 2024: month 15 of 2023 is March 2024, and its day 32 is the first of April.
 
 ## Notes
 
 - The `DATE` function is invaluable when dates are broken into components or derived from computations.
 - It automatically adjusts leap year scenarios, ensuring date validity within calculations.
+- A date before 1900 or after 9999 is a `#NUM!` error.
 - Use this function when needing precision in date creation from separate numerical inputs.
 
 ## Dynamic Adjustments

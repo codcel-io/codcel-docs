@@ -37,7 +37,7 @@ A cell or range passed to a `Range` or `Variant` parameter keeps its place on th
 | `r.Row`, `r.Column` | The row or column number of the first cell |
 | `r.Offset(rows, columns)` | The range moved by that many rows and columns |
 | `r.Resize(rows, columns)` | The range with another size |
-| `r.End(xlUp)` | The cell Ctrl+Up reaches. Also `xlDown`, `xlToLeft` and `xlToRight` |
+| `r.End(xlUp)` | The cell Ctrl+Up reaches. Also `xlDown`, `xlToLeft` and `xlToRight`. It stops at the edges of a table, as in Excel |
 | `r.Address` | `"$A$1"`. Takes *RowAbsolute*, *ColumnAbsolute*, *ReferenceStyle* (`xlR1C1`), *External* and *RelativeTo* |
 | `r.Find(what)` | The next cell whose value is or holds the text, or Nothing. Takes *After*, *LookAt*, *SearchOrder*, *SearchDirection* and *MatchCase*. See [Find](#find) |
 | `r.Range("B2")` | A range counted from the first cell of `r` |
@@ -96,7 +96,7 @@ Excel tables (Insert > Table) can be read by name. The rows are those the table 
 | `t.Name`, `t.DisplayName`, `t.ShowTotals`, `t.ShowHeaders` | |
 | `t.Range`, `t.DataBodyRange`, `t.HeaderRowRange`, `t.TotalsRowRange` | Its cells. `DataBodyRange` is Nothing for a table with no rows |
 | `t.ListColumns("Price")`, `t.ListColumns(2)`, `t.ListColumns.Count`, `For Each` | A column, with `Name`, `Index`, `Range`, `DataBodyRange` and `Total` |
-| `t.ListRows(3)`, `t.ListRows.Count`, `For Each` | A row, with `Index` and `Range` |
+| `t.ListRows(3)`, `t.ListRows.Count`, `For Each` | A row, with `Index` and `Range`. A macro can [add and delete rows](macros.md#adding-rows-to-a-table) |
 
 A table on a [`T_` sheet](../tables.md) can't be read this way.
 
@@ -105,7 +105,7 @@ A table on a [`T_` sheet](../tables.md) can't be read this way.
 | VBA | Result |
 |---|---|
 | `ThisWorkbook.Name`, `ActiveWorkbook.Name` | The file name of the workbook the project was generated from |
-| `ThisWorkbook.Names("TaxRate")`, `Names("TaxRate")`, `ws.Names("TaxRate")` | A defined name, with `Name`, `RefersTo` (`"=0.2"`), `Value` (the same text) and `RefersToRange` (error 1004 when it isn't cells) |
+| `ThisWorkbook.Names("TaxRate")`, `Names("TaxRate")`, `ws.Names("TaxRate")` | A defined name, with `Name`, `RefersTo` (`"=0.2"`), `Value` (the same text) and `RefersToRange` (error 1004 when it isn't cells). A macro can also [add, change and delete names](macros.md#names) |
 
 Use `[TaxRate]` or `Evaluate("TaxRate")` to get the value of a name that holds a constant or a formula.
 
@@ -116,7 +116,7 @@ Use `[TaxRate]` or `Evaluate("TaxRate")` to get the value of a name that holds a
 - The text of a cell, range, table or name gives a Range. Anything else gives a value, or an array.
 - `ws.Evaluate` reads cells without a sheet from `ws`. The others read them from the calling cell's sheet.
 - An error in the formula is an error value, as in Excel: test it with `IsError`.
-- Text put together as the code runs, such as `Evaluate("SUM(A1:A" & n & ")")`, is [not converted](./not-supported.md#cant-run-outside-excel).
+- Text put together as the code runs, such as `Evaluate("SUM(A1:A" & n & ")")`, is [not converted](./not-supported.md#cant-run-outside-excel) in a function. A [macro](./macros.md#evaluate) can evaluate it.
 
 ## Reading cells the formula doesn't pass
 
@@ -161,6 +161,7 @@ When the cells of a range differ, most of these are `Null`, as in Excel.
 
 - **Conditional formatting** doesn't count: `r.Interior.Color` is the cell's own colour, as in Excel.
 - **`r.Text` of a number too wide for its column** is the whole text, where Excel gives `####`.
+- **`r.Text` in a macro** follows the number formats and column widths the macro gave the cells. It stops the macro with error 1004 where the format's look depends on the computer's region: a time as Excel writes it (`h:mm`), a format with `$`, or a currency the macro wrote.
 - **Colours don't recalculate in Excel either.** If a colour was changed after the last calculation, the value Excel saved can differ from the one Codcel calculates.
 
 ## Application
