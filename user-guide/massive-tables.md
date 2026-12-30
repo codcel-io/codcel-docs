@@ -47,7 +47,7 @@ A single table can be split across **multiple Parquet files** using prefix namin
 - `T_Sales.parquet` -- single file
 - `T_Sales.parquet`, `T_Sales_part1.parquet`, `T_Sales_part2.parquet` -- split across files
 
-All files whose name starts with the sheet name followed by a separator (`_`, `-`, or digit) are automatically grouped together.
+All files whose name starts with the sheet name followed by a separator (`_`, `-`, or digit) are automatically grouped together. If the name also fits another `T_` sheet, the file belongs to the sheet with the longer name: with the sheets `T_Sales` and `T_Sales_2024`, `T_Sales_2024.parquet` is only used for `T_Sales_2024`.
 
 The `T_` can be left out of the file names, as in `Sales.parquet` and `Sales_part1.parquet`. Those files are only used when no Parquet file has the name with `T_`.
 
