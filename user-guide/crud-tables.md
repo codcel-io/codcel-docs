@@ -253,9 +253,9 @@ For a table in `Data!A1:E5`, with its headings in row 1:
 
 A formula with one cell of the table can therefore disagree with a total of the same table. Use `INDEX(Data!B2:B5,1)` to read the cell from the database.
 
-**Row positions.** PostgreSQL does not keep rows in a fixed order, and an update can move a row. "Some of the rows", `OFFSET` and `INDEX` by row number can then read another row. Look a row up by its value instead.
+**Row positions.** The rows keep the order they have in the workbook or CSV file. An updated row stays where it is, a new row comes last, and the rows below a deleted one move up. PostgreSQL has no such order of its own, so Codcel's table has a column for it, `codcel_row_number`. Do not change or remove that column. A table made by a version before 0.2.2 does not have it: "some of the rows", `OFFSET`, `INDEX` by row number and `MATCH` can then find another row. To add it, back up the table, drop it and start the application, which makes the table again from its original rows. Rows added or changed in the database are not in it.
 
-**Nearest value.** `VLOOKUP`, `MATCH` and `LOOKUP` without an exact match find the nearest value down the table's rows, whatever order they are in. That is Excel's result when the column is sorted. When it is not, Excel's result depends on the order of the rows, which the database does not keep.
+**Nearest value.** `VLOOKUP`, `MATCH` and `LOOKUP` without an exact match find the nearest value down the table's rows, whatever order they are in. That is Excel's result when the column is sorted. When it is not, Excel's result depends on the order of the rows, and can be another one.
 
 **Codes kept as text.** If every cell of a column is text, it is compared as Excel does: the text `"7"` is not equal to the number 7. Compare it with `"7"`, not 7. A column whose texts are all numbers, such as `"001"` and `"002"`, is stored as numbers and loses its leading zeros. Give one row a code with a letter to keep the column as text.
 
@@ -455,7 +455,7 @@ You’ll get an output like this:
 
 ## Viewing the Table Data
 
-You can query the contents of the table using a standard SQL `SELECT` statement:
+You can query the contents of the table using a standard SQL `SELECT` statement. The result also has the column `codcel_row_number`, which keeps the order of the rows (see "Row positions" above) and is left out of the example:
 
 ```sql
 SELECT * FROM persons_a2_e2_crud;
