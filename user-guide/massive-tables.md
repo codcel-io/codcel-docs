@@ -16,7 +16,7 @@ If you require tables that contain more than 1,048,576 rows -- up to billions of
 
 Excel has a limit of 1,048,576 rows per sheet. For datasets that exceed this limit, Codcel allows you to provide the data as a separate CSV or Parquet file. During code generation, the data is converted to Parquet format (if not already) and queried using the Apache DataFusion SQL engine, enabling efficient lookups and filtering across billions of rows.
 
-Massive tables are **read-only**. You can use lookup and filtering functions on them, but CRUD operations (add, update, delete) are not supported. For tables that need CRUD operations, see [CRUD Tables](./crud-tables.md).
+Massive tables are **read-only**. You can use lookup and filtering functions on them, but CRUD operations (add, update, delete) are not supported. For tables that need CRUD operations, see [CRUD Tables](./crud-tables.md): with a CRUD mark, the rows of a `T_` sheet's file go into PostgreSQL instead.
 
 ---
 
@@ -47,7 +47,9 @@ A single table can be split across **multiple Parquet files** using prefix namin
 - `T_Sales.parquet` -- single file
 - `T_Sales.parquet`, `T_Sales_part1.parquet`, `T_Sales_part2.parquet` -- split across files
 
-All files whose name starts with the sheet name (without the `T_` prefix) followed by a separator (`_`, `-`, or digit) are automatically grouped together.
+All files whose name starts with the sheet name followed by a separator (`_`, `-`, or digit) are automatically grouped together.
+
+The `T_` can be left out of the file names, as in `Sales.parquet` and `Sales_part1.parquet`. Those files are only used when no Parquet file has the name with `T_`.
 
 !!! note
     If both Parquet and CSV files exist for the same table, the Parquet files take priority.

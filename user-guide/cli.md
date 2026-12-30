@@ -431,12 +431,12 @@ commas:
 
 ```bash
 codcel generate model.xlsx --csv-files T_Measurements.csv T_Stations.csv --csv-has-header
-codcel generate model.xlsx --parquet-files Sales.parquet --parquet-files Sales_part1.parquet
+codcel generate model.xlsx --parquet-files T_Sales.parquet --parquet-files T_Sales_part1.parquet
 ```
 
 Parquet files are self-describing, so no header or delimiter settings are needed. Multiple
-Parquet files can provide data for the same table using prefix naming (e.g. `Sales.parquet`,
-`Sales_part1.parquet`). If both Parquet and CSV files exist for the same table, the Parquet files
+Parquet files can provide data for the same table using prefix naming (e.g. `T_Sales.parquet`,
+`T_Sales_part1.parquet`). The `T_` can be left out of the file names. If both Parquet and CSV files exist for the same table, the Parquet files
 take priority.
 
 ### Date Handling

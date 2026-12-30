@@ -67,6 +67,18 @@ To mark it as a CRUD table in Codcel, use this syntax:
 | `*I*` | *(Optional)* If included, rows (2–4 in this example) are **inserted into the database** during creation |
 | `Persons` | The name of the database table |
 
+### Rows from a CSV or Parquet File
+
+A CRUD table can also be on a `T_` sheet, whose rows can come from a file as for a [massive table](./massive-tables.md). The mark is what makes it a CRUD table:
+
+| Sheet | Mark | Table |
+|---|---|---|
+| `T_Sales` | None | Read-only, in Parquet files |
+| `T_Sales` | `*T*T_Sales!A1:T_Sales!D13*CRUD*I*Sales` | CRUD, in PostgreSQL |
+| `Sales` | `*T*Sales!A1:Sales!D13*CRUD*I*Sales` | CRUD, in PostgreSQL, with the sheet's rows |
+
+With `*I*`, the rows of `T_Sales.csv` or `T_Sales.parquet` are inserted when the table is created. Without a file, the sheet's rows are. The file can have more rows than the sheet: formulas over all of the sheet's rows, such as `D2:D13` or `D:D`, read every row in the database. Keep to the table's own columns: Codcel warns about a range that has others too ([T42](./error-codes.md)).
+
 ---
 
 ## Example REST API Endpoints
