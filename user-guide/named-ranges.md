@@ -27,8 +27,28 @@ For example, if you define a name `TaxRate` pointing to cell `B2`, a formula lik
 | Single cell reference | Yes | e.g., `TaxRate` → `Sheet1!$B$2` |
 | Cell range reference | Yes | e.g., `Prices` → `Sheet1!$A$1:$A$100` |
 | Cross-sheet references | Yes | e.g., `Config.Rate` → `Config!$B$2` |
+| Growing range | Yes | e.g., `Orders` → `Sheet1!$A$2:INDEX(Sheet1!$A:$A,COUNTA(Sheet1!$A:$A))`. See [Ranges That Start or End with INDEX](#ranges-that-start-or-end-with-index) |
 | Named constants | Yes | e.g., `Pi` → `3.14159` |
 | Named LAMBDAs | Yes | Including recursive LAMBDAs. See [LAMBDA Support](./differences/lambda-support.md) |
+
+---
+
+## Ranges That Start or End with INDEX
+
+A range can start or end with the cell that `INDEX` finds, in a formula or in a name. The generated code works out its cells each time it runs, from the inputs it is given:
+
+| Formula | Adds up |
+|---|---|
+| `=SUM(A2:INDEX(A2:A40,B1))` | The first `B1` cells |
+| `=SUM(B5:INDEX(B5:M5,MATCH(B1,B4:M4,0)))` | The months up to the one in `B1` |
+| `=SUM(INDEX(A2:A40,B1):INDEX(A2:A40,B2))` | The cells from one place to another |
+| `=SUM(A2:INDEX(A:A,ROW()-1))` | Everything above the formula, from row 2 |
+
+- The other end can be a cell, a named range or another `INDEX`.
+- `INDEX` must be of a range, a named range, a table's column or a `LET` name for one of these. For `INDEX` of what another function returns, Codcel stops with error `T4`.
+- It works on a `T_` table sheet too. With a whole column, such as `INDEX(T_Rates!B:B,B1)`, the code reads all of that column's rows first, so a range with a last row is faster on a large table.
+- A row or column outside the range is `#REF!`, and one of 0 is the whole column or row, as in Excel.
+- A range can also end in `OFFSET` of the cell it starts with: `=SUM(A2:OFFSET(A2,B1,0))`. It can't end in another function, such as `INDIRECT` or `XLOOKUP`.
 
 ---
 
