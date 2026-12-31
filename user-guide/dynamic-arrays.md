@@ -109,6 +109,9 @@ rules as Excel 365, which it read from Excel for every function it supports:
 
 - **The result of the formula** is one value: `=K1:K5` in row 3 is K3, in row 12 `#VALUE!` (no cell
   in that row); `=LINEST(...)`, `=SORT(K1:K5)` and `={4,5,6}` show their first value.
+- **INDEX with a row or column of 0** returns the whole column or row, of which Excel shows the cell in
+  the formula's own row or column: `=INDEX(K1:K5,A1)` in row 3 is K3 while A1 is empty or 0, and
+  `#VALUE!` in row 12.
 - **An argument that takes one value** gets one: `=ABS(K1:K5)` in row 5 is `ABS(K5)`, and so are
   IF's condition, VLOOKUP's lookup value, COUNTIF's criteria, TEXT's value and the like.
 - **An argument that takes a reference** (SUM's, COUNTIF's range, VLOOKUP's table) keeps its range:
