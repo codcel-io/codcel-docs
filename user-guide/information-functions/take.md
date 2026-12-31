@@ -25,7 +25,7 @@ TAKE(array, rows, [columns])
 ```
 
 - **array**: The array or range from which to extract rows and/or columns.
-- **rows**: The number of rows to extract. Positive values take from the top; negative values take from the bottom. Use 0 or omit to include all rows.
+- **rows**: The number of rows to extract. Positive values take from the top; negative values take from the bottom. Omit to include all rows.
 - **columns** (optional): The number of columns to extract. Positive values take from the left; negative values take from the right. If omitted, all columns are returned.
 
 ## How `TAKE` Works:
@@ -123,7 +123,7 @@ Sorts by column 2 in descending order and returns the top 5 rows
 
 - `TAKE` is available in Excel 365 and Excel 2021 or later versions.
 - If the absolute value of `rows` or `columns` exceeds the array dimensions, Excel returns all available rows/columns without error.
-- Using 0 for `rows` or `columns` (or omitting them) includes all rows or columns respectively.
+- Omitting `rows` or `columns` includes all rows or columns respectively. 0 is a `#CALC!` error.
 - `TAKE` returns a `#CALC!` error if the array is empty.
 - This function pairs well with `DROP`, which removes rows/columns instead of keeping them.
 
