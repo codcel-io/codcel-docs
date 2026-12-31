@@ -67,7 +67,10 @@ The function counts the number of values in `data_array` that fall into each int
   Excel by pressing `Ctrl+Shift+Enter`. In newer versions (Excel 365 or Excel 2021), it automatically spills into
   adjacent cells if there is space.
 - If a value in `data_array` is not numeric, Excel ignores it in the frequency calculation.
-- Ensure that the `bins_array` is sorted in ascending order.
+- The bins can be in any order. Each value is counted in the smallest bin that is not below it, and the results are in
+  the order of `bins_array`.
+- A bin that is there more than once has its count the first time and 0 after that. `=SUM(--(FREQUENCY(A1:A10,A1:A10)>0))`
+  uses this to count the different numbers in a range.
 
 ### Applications:
 
