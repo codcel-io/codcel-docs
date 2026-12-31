@@ -157,6 +157,7 @@ Returns the relative position from row 1 (1, 2, 3, ...)
 - The function always returns a positive integer (minimum value is 1).
 - Row 1 is the first row, row 2 is the second, and so on.
 - When used with an array formula, `ROW` can return an array of row numbers.
+- `ROW` of what `INDEX` finds is its row on the sheet, not in the range: `=ROW(INDEX(A5:A40, 3))` is 7. `ROW` of a named range is its first row, or all of its rows in an array formula. `COLUMN` works in the same way.
 - If the reference argument is a range, only the row number of the first row is returned (not an array).
 - `ROW` is often paired with `COLUMN` for cell position calculations.
 
