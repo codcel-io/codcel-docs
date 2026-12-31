@@ -412,11 +412,13 @@ The number times 100, followed by `%`. The arguments are those of `FormatNumber`
 
 | For | Characters |
 |---|---|
-| Numbers | `0` a digit or zero, `#` a digit or nothing, `.` the decimal point, `,` thousands, `%` times 100, `E+` `E-` exponent. Up to four sections separated by `;`: positive; negative; zero; Null |
+| Numbers | `0` a digit or zero, `#` a digit or nothing, `.` the decimal point, `,` thousands (after the last digit it divides by 1,000: `"#,##0,"`), `%` times 100, `E+` `E-` exponent. Up to four sections separated by `;`: positive; negative; zero; Null |
 | Dates | `yyyy` `yy`, `mmmm` `mmm` `mm` `m`, `dddd` `ddd` `dd` `d`, `q` quarter, `y` day of the year, `w` weekday, `ww` week, `c` the general date |
 | Times | `hh` `h`, `nn` `n` (minutes), `ss` `s`, `AM/PM`, `am/pm`, `A/P`, `a/p` |
 | Text | `@` a character or a space, `&` a character or nothing, `<` lower case, `>` upper case, `!` fill from the left |
 | Literal text | `"in quotes"` or `\x` for one character |
+
+Text between digits stays where the pattern has it: `Format(2079460001, "00000 000000")` is `"02079 460001"`. The digits fill the pattern from the right.
 
 `.` and `,` in a pattern always mean the decimal point and the thousands separator. The result has the locale's.
 

@@ -75,6 +75,12 @@ Type suffixes (`x%`, `x&`, `x^`, `x!`, `x#`, `x@`, `x$`) work in names and numbe
 | `Is`, `TypeOf … Is` | `TypeOf` knows `Object`, `Range`, `Worksheet`, `Workbook`, `Application`, `WorksheetFunction`, `Dictionary`, `Collection` and your own classes |
 | `d!key` | The same as `d("key")` |
 
+**Decimals.** VBA works out an expression of `Single`, `Double` and `Date` variables with more digits than it stores, and Codcel does the same. `Int(120 * 0.825)` is 98: the product is just below 99, though a variable would hold 99. It is rounded when it is stored, compared, or given to a `Variant`. In `Variant` variables every step is rounded. To avoid surprises with money, use `Currency`, or `Round` before `Int`.
+
+**Numbers next to text.** A number in a `Variant`, which a cell's value is too, is compared with a `String` or with text in quotes as text. With 10 in A1, `Range("A1").Value < "9"` is therefore True, and `Range("A1").Value = "10.0"` is False. A declared number is compared as a number: with `Dim n As Long` and `n = 10`, `n > "9"` is True. Codcel follows VBA in both. Compare with `9`, without quotes, to be sure.
+
+A `Single` next to a `Double` is compared as a `Single`: with `Dim rate As Single` and `rate = 0.1`, the test `If rate = 0.1` is True.
+
 A sum of two whole-number literals or typed variables keeps their type. `32767 + 1` is therefore error 6, as in VBA; write `32767& + 1`.
 
 ## Statements

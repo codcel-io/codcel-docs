@@ -23,7 +23,7 @@ A cell or range passed to a `Range` or `Variant` parameter keeps its place on th
 | Member | Result |
 |---|---|
 | `r.Value` | One cell's value, or a two-dimensional array starting at 1 for several cells |
-| `r.Value2` | The same, with dates as numbers |
+| `r.Value2` | The same, with dates and [currency](#cells-with-a-currency) as plain numbers |
 | `r.Cells(row, column)` | A cell, counted from the top left of `r`. The column can be a letter: `Cells(5, "B")` |
 | `r(i)`, `r.Item(i)`, `r.Cells(i)` | The i-th cell, counted row by row. `r(i, j)` and `r.Item(i, j)` work too |
 | `r.Count`, `r.Cells.Count` | The number of cells |
@@ -37,7 +37,7 @@ A cell or range passed to a `Range` or `Variant` parameter keeps its place on th
 | `r.Row`, `r.Column` | The row or column number of the first cell |
 | `r.Offset(rows, columns)` | The range moved by that many rows and columns |
 | `r.Resize(rows, columns)` | The range with another size |
-| `r.End(xlUp)` | The cell Ctrl+Up reaches. Also `xlDown`, `xlToLeft` and `xlToRight`. It stops at the edges of a table, as in Excel |
+| `r.End(xlUp)` | The cell Ctrl+Up reaches. Also `xlDown`, `xlToLeft` and `xlToRight`, and the short forms `End(1)` to `End(4)`: left, right, up and down. It stops at the edges of a table, as in Excel |
 | `r.Address` | `"$A$1"`. Takes *RowAbsolute*, *ColumnAbsolute*, *ReferenceStyle* (`xlR1C1`), *External* and *RelativeTo* |
 | `r.Find(what)` | The next cell whose value is or holds the text, or Nothing. Takes *After*, *LookAt*, *SearchOrder*, *SearchDirection* and *MatchCase*. See [Find](#find) |
 | `r.Range("B2")` | A range counted from the first cell of `r` |
@@ -47,6 +47,12 @@ A cell or range passed to a `Range` or `Variant` parameter keeps its place on th
 | `Union(a, b)` | All their cells, as one range that can have several areas |
 
 Reading a range without a member gives its value: `x = r` and `r + 1` work.
+
+### Cells with a currency
+
+In a cell whose number format has your currency symbol, such as `£#,##0.00` or Excel's *Currency* and *Accounting* formats, `r.Value` is a `Currency` and has only four decimals. `1234.56789` reads as `1234.5679`. Excel does this, and so does Codcel. `r.Value2` and `WorksheetFunction.Sum(r)` have all the digits.
+
+The symbol is the one of the project's [locale](../runtime-formatting.md). Excel does this for the symbol of the computer's region only, and not when the format names a country (`[$£-809]#,##0.00`). A number too large for a `Currency` is error 6 (Overflow).
 
 ### Find
 
@@ -58,7 +64,7 @@ Reading a range without a member gives its value: `x = r` and `r + 1` work.
 |---|---|
 | `Worksheets("Rates")`, `Sheets("Rates")` | A sheet by name |
 | `Worksheets(2)`, `Sheets(2)` | A sheet by its position in the workbook |
-| `Sheet1` | A sheet by its code name, the name shown before the brackets in the VBA editor. Also its own procedures and variables: `Sheet1.Rate(2)` |
+| `Sheet1` | A sheet by its code name, the name shown before the brackets in the VBA editor. Also its own procedures and variables: `Sheet1.Rate(2)`. Its public procedures can be called through the sheet too: `Worksheets("Entry").ClearForm`, or a variable that is only ever given that sheet |
 | `ThisWorkbook.Worksheets(…)`, `ActiveWorkbook.Worksheets(…)`, `Application.Worksheets(…)`, and the same with `Sheets` | The same |
 | `Worksheets.Count`, `ws.Index`, `For Each ws In Worksheets` | Chart sheets are not told apart from worksheets |
 | `ActiveSheet` | The sheet of the cell that calls the function |
@@ -178,7 +184,7 @@ When the cells of a range differ, most of these are `Null`, as in Excel.
 | `Application.Name`, `Application.Version` | `"Microsoft Excel"` and `"16.0"` |
 | `Application.PathSeparator`, `Application.Calculation` | `"\"` and `xlCalculationAutomatic` |
 | `Application.DecimalSeparator`, `Application.ThousandsSeparator` | Those of the locale the project was generated with |
-| `Application.International(x)` | For `xlDecimalSeparator`, `xlThousandsSeparator`, `xlListSeparator`, `xlDateSeparator`, `xlTimeSeparator`, `xlDateOrder`, `xlRowSeparator` and `xlLeftBrace` |
+| `Application.International(x)` | For `xlDecimalSeparator`, `xlThousandsSeparator`, `xlListSeparator`, `xlDateSeparator`, `xlTimeSeparator`, `xlDateOrder`, `xlRowSeparator`, `xlLeftBrace`, `xlRightBrace`, `xlCurrencyCode` and `xlCurrencyBefore` |
 | `With WorksheetFunction`, `With Application` | `.Sum(r)` inside it works |
 | `Set wf = Application.WorksheetFunction`, `Set app = Application` | The variable can be `As WorksheetFunction`, `As Application`, `As Object` or `As Variant`. It must be local and hold nothing else |
 

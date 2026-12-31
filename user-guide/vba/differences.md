@@ -16,7 +16,7 @@ Converted VBA is meant to give the results Excel gives. This page covers how tha
 
 ## How it is checked
 
-**By Codcel.** The converter is tested with more than 5,400 calls to VBA functions, in 67 workbooks calculated and saved by Excel for Windows. They cover arithmetic, conversions, rounding, text, dates, arrays, ranges, errors, dictionaries, class modules, regular expressions, financial functions and the worksheet functions. The few that differ are [listed below](#known-differences).
+**By Codcel.** The converter is tested with more than 8,600 calls to VBA functions, in 88 workbooks, and more than 1,900 macros in 112 workbooks, calculated and saved by Excel for Windows. They cover arithmetic, conversions, rounding, text, dates, arrays, ranges, errors, dictionaries, class modules, regular expressions, financial functions and the worksheet functions. The few that differ are [listed below](#known-differences).
 
 **In your project.** Codcel writes a test for each cell whose formula is just a call to a VBA function, such as `=PremiumRate(B2, B3)`. Each test compares the Rust with the value Excel saved:
 

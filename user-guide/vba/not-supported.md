@@ -71,14 +71,14 @@ The [123 supported functions](./functions.md) are the complete list. These are *
 | VBA | What to do instead |
 |---|---|
 | `r.FormulaLocal`, `r.NumberFormatLocal` | `r.Formula`, `r.NumberFormat` |
-| `r.ColumnWidth`, `r.RowHeight`, `r.Borders`, `r.Style`, `r.DisplayFormat`, `r.PrefixCharacter`, `r.FormatConditions` | No replacement. Make what the format stands for a value in a cell |
+| `r.ColumnWidth`, `r.RowHeight`, `r.Borders`, `r.Style`, `r.DisplayFormat`, `r.FormatConditions` | No replacement. Make what the format stands for a value in a cell |
 | Formulas, formats, hidden and grouped rows, comments, hyperlinks and, for macros, protection in an `.xlsb` or `.xls` workbook | Save the workbook as `.xlsm` |
 | `Range("Table1")`, when the table is on a `T_` sheet | Pass the table's range from the formula |
-| `Range("Rolling")`, when the name is a formula (`OFFSET(…)`), a constant or in another workbook | `[Rolling]` for its value, or pass the range from the formula |
+| `Range("Rolling")`, when the name is a formula (`OFFSET(…)`), a constant or in another workbook | `[Rolling]` for its value, or pass the range from the formula. In a [macro](./macros.md#names) `OFFSET(…)` and `INDEX(…)` work |
 | `Sheet1.Range("A1")` (a sheet's code name) in a workbook whose code names can't be read | `Worksheets("Sheet1").Range("A1")` |
 | A `Workbook` in an array or a `Collection`, or returned by a function | `ThisWorkbook`, or [a variable](macros.md#the-workbook-in-a-variable) |
-| `ThisWorkbook.Path`, `ThisWorkbook.FullName`, `Application.UserName` | Make the value an input |
-| `Application.Run` with a name worked out as the code runs. `ThisWorkbook.Name` before it is fine: `"'" & ThisWorkbook.Name & "'!Report"` | A `Select Case` of the names |
+| `ThisWorkbook.Path`, `ThisWorkbook.FullName`, `Application.UserName` | Make the value an input. In a [macro](./macros.md#the-workbook-in-a-variable) the first two can be part of the name of a file it exports |
+| `Application.Run` with a name worked out as the code runs, in a function. In a [macro](./macros.md#running-a-macro-by-its-name) it works. `ThisWorkbook.Name` before it is fine: `"'" & ThisWorkbook.Name & "'!Report"` | A `Select Case` of the names |
 | `Names(1)`, `Names.Count`, `For Each n In Names` in a function. In a [macro](./macros.md#names) they work | `Names("TaxRate")` |
 | `Excel.WorksheetFunction` | `WorksheetFunction` |
 
