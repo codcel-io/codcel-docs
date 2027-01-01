@@ -33,16 +33,19 @@ GROUPBY(row_fields, values, function, [field_headers], [total_depth], [sort_orde
   - `1` — Yes, but don't show
   - `2` — No headers, but generate
   - `3` — Yes, and show
-- **total_depth** (optional): Controls grand total and subtotal display. Defaults to no totals.
+- **total_depth** (optional): Controls grand total and subtotal display. Defaults to a grand total at the bottom.
   - `0` — No totals
   - `1` — Grand total at bottom
   - `2` — Grand total and subtotals
   - `-1` — Grand total at top
   - `-2` — Grand total at top and subtotals
 - **sort_order** (optional): Specifies the sort order for grouped results.
-  - `0` — No specific sort (keeps original data order)
-  - `1` — Ascending order
-  - `-1` — Descending order
+  - The number of a column of the result, from 1: the columns of `row_fields` first, then those of `values`
+  - A negative number sorts in descending order
+  - Several numbers sort by several columns: `{-1,2}`
+  - Without it, the result is in ascending order of the `row_fields`
+  - With several `row_fields`, each column is sorted within the groups of the columns before it
+  - `0`, or a number past the last column, is a `#VALUE!` error
 - **filter_array** (optional): A Boolean array (TRUE/FALSE) that filters which rows to include before grouping. Must be the same height as `row_fields` and `values`.
 
 ## How `GROUPBY` Works:
@@ -61,7 +64,7 @@ GROUPBY(row_fields, values, function, [field_headers], [total_depth], [sort_orde
 Assume A2:A10 contains regions ("East", "West", "North") and B2:B10 contains sales amounts:
 
 ```excel
-=GROUPBY(A2:A10, B2:B10, SUM)
+=GROUPBY(A2:A10, B2:B10, SUM, , 0)
 ```
 
 **Result:**
@@ -71,12 +74,12 @@ North   3200
 West    5100
 ```
 
-Explanation: Groups the sales data by region and returns the total sales for each region.
+Explanation: Groups the sales data by region and returns the total sales for each region. Setting `total_depth` to 0 leaves out the grand total.
 
 ### 2. Grouping with AVERAGE:
 
 ```excel
-=GROUPBY(A2:A10, B2:B10, AVERAGE)
+=GROUPBY(A2:A10, B2:B10, AVERAGE, , 0)
 ```
 
 **Result:**
@@ -91,7 +94,7 @@ Explanation: Calculates the average sales amount for each region.
 ### 3. Grouping with COUNT:
 
 ```excel
-=GROUPBY(A2:A10, B2:B10, COUNT)
+=GROUPBY(A2:A10, B2:B10, COUNT, , 0)
 ```
 
 **Result:**
@@ -108,7 +111,7 @@ Explanation: Counts the number of entries in each region group.
 Assume A1:A10 has "Region" as a header in A1 and B1:B10 has "Sales" as a header in B1:
 
 ```excel
-=GROUPBY(A1:A10, B1:B10, SUM, 3)
+=GROUPBY(A1:A10, B1:B10, SUM, 3, 0)
 ```
 
 **Result:**
@@ -124,7 +127,7 @@ Explanation: Setting `field_headers` to 3 includes the column headers in the out
 ### 5. With Grand Total:
 
 ```excel
-=GROUPBY(A2:A10, B2:B10, SUM, , 1)
+=GROUPBY(A2:A10, B2:B10, SUM)
 ```
 
 **Result:**
@@ -132,15 +135,15 @@ Explanation: Setting `field_headers` to 3 includes the column headers in the out
 East    4500
 North   3200
 West    5100
-        12800
+Total   12800
 ```
 
-Explanation: Setting `total_depth` to 1 appends a grand total row at the bottom of the results.
+Explanation: Without `total_depth`, or with 1, a grand total row is at the bottom of the results.
 
 ### 6. Sorted in Descending Order:
 
 ```excel
-=GROUPBY(A2:A10, B2:B10, SUM, , , -1)
+=GROUPBY(A2:A10, B2:B10, SUM, , 0, -2)
 ```
 
 **Result:**
@@ -150,14 +153,14 @@ East    4500
 North   3200
 ```
 
-Explanation: Setting `sort_order` to -1 sorts the grouped results from highest to lowest aggregated value.
+Explanation: Column 2 of the result has the sales, so a `sort_order` of -2 sorts the groups from highest to lowest sales. With -1 the regions would be from Z to A.
 
 ### 7. With a Filter Array:
 
 Assume C2:C10 contains dates and you want to include only rows from 2024:
 
 ```excel
-=GROUPBY(A2:A10, B2:B10, SUM, , , , YEAR(C2:C10)=2024)
+=GROUPBY(A2:A10, B2:B10, SUM, , 0, , YEAR(C2:C10)=2024)
 ```
 
 **Result:**
@@ -173,7 +176,7 @@ Explanation: The `filter_array` limits the grouping to only rows where the year 
 Assume A2:A10 contains regions, B2:B10 contains product categories, and C2:C10 contains sales:
 
 ```excel
-=GROUPBY(HSTACK(A2:A10, B2:B10), C2:C10, SUM)
+=GROUPBY(HSTACK(A2:A10, B2:B10), C2:C10, SUM, , 0)
 ```
 
 **Result:**
@@ -191,7 +194,7 @@ Explanation: Using `HSTACK` to combine two columns as `row_fields` creates neste
 ### 9. Using a Custom LAMBDA Function:
 
 ```excel
-=GROUPBY(A2:A10, B2:B10, LAMBDA(x, PERCENTILE.INC(x, 0.9)))
+=GROUPBY(A2:A10, B2:B10, LAMBDA(x, PERCENTILE.INC(x, 0.9)), , 0)
 ```
 
 **Result:**
@@ -206,6 +209,7 @@ Explanation: Applies a custom LAMBDA that calculates the 90th percentile of sale
 ## Notes:
 
 - `GROUPBY` returns a dynamic spill array. The output range must have enough empty cells to accommodate the result, or a `#SPILL!` error will occur.
+- Codcel does not support the eighth argument, `field_relationship`, with a value other than 0.
 - The `row_fields` and `values` arguments must have the same number of rows. If they don't, a `#VALUE!` error is returned.
 - The `function` argument accepts both built-in functions (like `SUM`, `AVERAGE`, `COUNT`) and custom `LAMBDA` functions for advanced aggregations.
 - When using multiple columns for `row_fields`, combine them with `HSTACK` to create nested groupings.

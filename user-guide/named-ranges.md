@@ -42,13 +42,15 @@ A range can start or end with the cell that `INDEX` finds, in a formula or in a 
 | `=SUM(A2:INDEX(A2:A40,B1))` | The first `B1` cells |
 | `=SUM(B5:INDEX(B5:M5,MATCH(B1,B4:M4,0)))` | The months up to the one in `B1` |
 | `=SUM(INDEX(A2:A40,B1):INDEX(A2:A40,B2))` | The cells from one place to another |
+| `=SUM(XLOOKUP(B1,A2:A40,C2:C40):XLOOKUP(B2,A2:A40,C2:C40))` | Column C from the row of `B1` to the row of `B2` |
 | `=SUM(A2:INDEX(A:A,ROW()-1))` | Everything above the formula, from row 2 |
 
 - The other end can be a cell, a named range or another `INDEX`.
+- `XLOOKUP` can be an end too, without its `if_not_found`, when it looks along one column or row of cells and returns from as many.
 - `INDEX` must be of a range, a named range, a table's column or a `LET` name for one of these. For `INDEX` of what another function returns, Codcel stops with error `T4`.
 - It works on a `T_` table sheet too. With a whole column, such as `INDEX(T_Rates!B:B,B1)`, the code reads all of that column's rows first, so a range with a last row is faster on a large table.
 - A row or column outside the range is `#REF!`, and one of 0 is the whole column or row, as in Excel.
-- A range can also end in `OFFSET` of the cell it starts with: `=SUM(A2:OFFSET(A2,B1,0))`. It can't end in another function, such as `INDIRECT` or `XLOOKUP`.
+- A range can also end in `OFFSET` of the cell it starts with: `=SUM(A2:OFFSET(A2,B1,0))`. It can't end in another function, such as `INDIRECT`.
 
 ---
 

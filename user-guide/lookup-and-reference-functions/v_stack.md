@@ -29,7 +29,7 @@ VSTACK(array1, [array2], …)
 1. Each input is interpreted as an array (or converted to one).
 2. Arrays are aligned **column-wise** and concatenated **row-wise**.
 3. The result is a single vertical array where each input appears on a new row.
-4. All inputs must have the same number of columns. Excel pads narrower rows with `#N/A`; **Codcel returns an error instead** — see *Differences from Excel* below.
+4. An input with fewer columns than the widest is filled with `#N/A`: `=VSTACK(A1:C1, "x")` returns `x`, `#N/A`, `#N/A` in the second row.
 
 ## Examples:
 
@@ -77,19 +77,13 @@ C   D
 E   F
 ```
 
-The arrays may have different numbers of rows, but they must have the same number of columns.
+The arrays may have different numbers of rows. One with fewer columns than the others is filled with `#N/A`.
 
 ## Notes:
 
 - `VSTACK` is available in Excel 365 and Excel 2021.
 - It returns a **spilled array** that resizes automatically.
-- In Codcel, arrays with mismatched column counts return an error rather than a spilled result.
-
-## Differences from Excel:
-
-Excel pads ragged input with `#N/A`, so `=VSTACK(A1:C1, "x")` returns a row of `x` / `#N/A` / `#N/A`. Codcel returns the error `VSTACK: All arrays must have the same number of columns` instead — an `#N/A` cell cannot be represented in a numeric spill in generated code, so an explicit error is preferred over an unrepresentable value.
-
-Note that a scalar is treated as a 1x1 array, so scalars can only be combined with arrays that are also one column wide. `=VSTACK("Apple","Banana","Cherry")` works; `=VSTACK(A1:C1, "x")` does not.
+- Use `IFERROR` or `IFNA` to replace the `#N/A` that fills shorter inputs: `=IFNA(VSTACK(…), "")`.
 
 ## Applications:
 

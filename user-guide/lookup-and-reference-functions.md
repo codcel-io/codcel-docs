@@ -161,13 +161,13 @@ Groups data by one or more row fields and aggregates values using a specified fu
     - `function` is the aggregation function to apply (e.g., SUM, AVERAGE, COUNT, or a custom LAMBDA).
     - `field_headers` (optional) specifies whether headers are present and how to handle them (0 = no headers, 1 = yes but don't show, 2 = no but generate, 3 = yes and show).
     - `total_depth` (optional) controls grand total and subtotal display (0 = none, 1 = grand total at bottom, -1 = grand total at top, 2 or -2 = with subtotals).
-    - `sort_order` (optional) specifies sort order: 0 = no sort, 1 = ascending, -1 = descending.
+    - `sort_order` (optional) is the column of the result to sort by, from 1, or a negative number for descending order.
     - `filter_array` (optional) is a Boolean array that filters which rows to include before grouping.
 
 - **Example Usage:**
     - `=GROUPBY(A2:A10, B2:B10, SUM)` groups by column A and sums the values in column B for each group.
     - `=GROUPBY(A1:A10, B1:B10, SUM, 3)` includes field headers in the output.
-    - `=GROUPBY(A2:A10, B2:B10, SUM, , 1, -1)` adds a grand total and sorts descending.
+    - `=GROUPBY(A2:A10, B2:B10, SUM, , 1, -2)` adds a grand total and sorts by the sums, the highest first.
     - `=GROUPBY(HSTACK(A2:A10, B2:B10), C2:C10, SUM)` groups by two columns using HSTACK.
 
 ## H
@@ -178,7 +178,7 @@ Stacks values horizontally into a single array row-wise, placing each array or v
 - **Purpose:** Combines multiple arrays or values into a horizontal array. This is useful for aligning data from different sources into a single row-based structure.
 
 - **Formula:** `HSTACK(array1, [array2], …)`
-    - `array1, array2, …` are the values or arrays to be stacked. Scalars are treated as 1×1 arrays. Every array must have the same number of rows. (Excel pads shorter arrays with `#N/A`; Codcel returns an error instead — see the [HSTACK page](./lookup-and-reference-functions/h_stack.md).)
+    - `array1, array2, …` are the values or arrays to be stacked. Scalars are treated as 1×1 arrays. Arrays with fewer rows than the others are filled with `#N/A`.
 
 - **Example Usage:**
     - `=HSTACK("Apple", "Banana", "Cherry")` returns a horizontal array:
@@ -191,6 +191,35 @@ Stacks values horizontally into a single array row-wise, placing each array or v
         A   C   D
         B   E   F
         ```
+
+### [HYPERLINK](./lookup-and-reference-functions/hyperlink.md)
+Returns the text that a link in a cell shows.
+
+- **Purpose:** Shows a friendly name for a link. The generated code returns the name, not the link.
+
+- **Formula:** `HYPERLINK(link_location, [friendly_name])`
+    - `link_location` is the address of the link.
+    - `friendly_name` (optional) is the value the cell shows. Without it, the cell shows the address.
+
+- **Example Usage:**
+    - `=HYPERLINK("https://codcel.io", "Codcel")` returns `Codcel`.
+    - `=HYPERLINK("https://codcel.io")` returns `https://codcel.io`.
+
+## I
+
+### [INDIRECT](./lookup-and-reference-functions/indirect.md)
+Returns the reference that a text stands for.
+
+- **Purpose:** Builds a reference from text, such as a fixed column and a calculated row, or the name of a sheet in a cell.
+
+- **Formula:** `INDIRECT(ref_text, [a1])`
+    - `ref_text` is the reference as text. Codcel needs to know its column when it generates the code.
+    - `a1` (optional) must be TRUE: references such as `R1C1` are not supported.
+
+- **Example Usage:**
+    - `=INDIRECT("B" & H2)` returns the cell of column B in the row that `H2` has.
+    - `=SUM(INDIRECT("'" & H2 & "'!B2:B20"))` adds up the cells of the sheet named in `H2`.
+    - `=SUMPRODUCT(ROW(INDIRECT("1:" & H2)))` adds up the numbers from 1 to `H2`.
 
 ## O
 
@@ -362,7 +391,7 @@ Stacks values vertically into a single array column-wise, aligning each array or
 - **Purpose:** Combines multiple arrays or values into a vertical array. This is useful for merging data from different sources into a single column-based structure.
 
 - **Formula:** `VSTACK(array1, [array2], …)`
-    - `array1, array2, …` are the values or arrays to be stacked. Scalars are treated as 1×1 arrays. Every array must have the same number of columns. (Excel pads narrower rows with `#N/A`; Codcel returns an error instead — see the [VSTACK page](./lookup-and-reference-functions/v_stack.md).)
+    - `array1, array2, …` are the values or arrays to be stacked. Scalars are treated as 1×1 arrays. Arrays with fewer columns than the others are filled with `#N/A`.
 
 - **Example Usage:**
     - `=VSTACK("Apple", "Banana", "Cherry")` returns a vertical array:

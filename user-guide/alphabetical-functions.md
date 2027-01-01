@@ -626,6 +626,9 @@ Below is an alphabetical list of all Excel functions documented in this user gui
 - [HSTACK](lookup-and-reference-functions/h_stack.md)
   Horizontally stacks values or arrays into a single array, aligning rows and concatenating columns. Useful for combining ranges side by side.
 
+- [HYPERLINK](lookup-and-reference-functions/hyperlink.md)
+  Returns the text that a link in a cell shows: its friendly name, or the address without one.
+
 - [HYPGEOM.DIST](statistical-functions/hypgeom_dist.md)
   Returns the hypergeometric distribution (PDF or CDF), modeling successes in draws without replacement from a finite population.
 
@@ -721,6 +724,9 @@ Below is an alphabetical list of all Excel functions documented in this user gui
 
 - [INDEX](table-functions/index.md)
   The `INDEX` function in Excel returns a value or the reference to a value from within a table or range.
+
+- [INDIRECT](lookup-and-reference-functions/indirect.md)
+  Returns the reference that a text stands for, such as a fixed column with a calculated row, or a sheet named in a cell.
 
 - [INT](mathematical-functions/int.md)
   Rounds a number down to the nearest integer.

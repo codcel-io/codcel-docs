@@ -145,8 +145,7 @@ rules as Excel 365, which it read from Excel for every function it supports:
 The same formula entered as a dynamic array (current Excel's default) returns the whole array.
 
 A few results are reduced at run time in a way Codcel cannot work out when it generates the code:
-OFFSET with a height or width that is calculated, TAKE or DROP with calculated counts, TRIMRANGE,
-and INDIRECT of calculated text. Codcel calculates the whole result for those and reports
+OFFSET with a height or width that is calculated, TAKE or DROP with calculated counts, and TRIMRANGE. Codcel calculates the whole result for those and reports
 [warning T35](./error-codes.md#t35-a-result-excel-reduces-to-one-cell-at-run-time).
 
 ---
@@ -156,7 +155,6 @@ and INDIRECT of calculated text. Codcel calculates the whole result for those an
 - **Spill references** (`A1#` syntax) are supported when the spill source is a known dynamic array formula
 - **Implicit intersection** follows Excel's rules for plain formulas, as above, and for an `@` written in any formula (`=SUM(@A1:A9*B1:B9)`), except the results listed there that Excel reduces at run time ([T35](./error-codes.md#t35-a-result-excel-reduces-to-one-cell-at-run-time))
 - Dynamic arrays in table columns are not supported -- tables use fixed schemas
-- `HSTACK` and `VSTACK` require every input to share the stacking dimension. Excel pads ragged input with `#N/A`; Codcel returns an error instead -- see [HSTACK](./lookup-and-reference-functions/h_stack.md)
 
 ---
 
