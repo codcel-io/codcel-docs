@@ -129,7 +129,7 @@ code that is "strongly typed".
 
 Codcel can work with several data types:
 
-- **Integer**: This is a 32-bit whole number. For instance, `1`.
+- **Integer**: This is a 32-bit whole number. For instance, `1`. An output that is always a whole number, such as `=ROUND(A1,0)` or `=INT(A1)`, has 64 bits: `i64` in Rust, `long` in C#, `Long` in Java, Kotlin and Visual Basic, so it can go past 2,147,483,647 when the code runs.
 - **Float**: A 64-bit floating-point number with double precision, like `3.14`.
 - **String**: A UTF-8 encoded sequence of characters. Example: `"Hello World!"`.
 - **Boolean**: Represents a true or false value. For example: `true`.

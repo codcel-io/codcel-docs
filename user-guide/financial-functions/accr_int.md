@@ -15,7 +15,7 @@ The `ACCRINT` function in Excel is used to calculate the **accrued interest** fo
 - Computes interest accrued up to a certain settlement date for a security that pays periodic interest.
 - Useful for financial professionals dealing with fixed-income securities or bond valuations.
 - Supports various day count conventions (e.g., Actual/360, Actual/365, etc.).
-- Includes a `calc_method` parameter that determines whether to include the full first period or calculate it proportionally.
+- Includes a `calc_method` parameter for bonds whose first interest payment is more than one coupon period after the issue.
 
 ## Syntax:
 
@@ -38,9 +38,9 @@ ACCRINT(issue, first_interest, settlement, rate, par, frequency, [basis], [calc_
     - `2` = Actual/360.
     - `3` = Actual/365.
     - `4` = European 30/360.
-- **[calc_method]**: (Optional) A logical value (TRUE or FALSE) that determines whether to include the full first period:
-    - `TRUE` (or omitted) = Accrues interest from the issue date, even if it's before the first interest payment.
-    - `FALSE` = Accrues interest only from the first interest payment date.
+- **[calc_method]**: (Optional) A logical value (TRUE or FALSE):
+    - `TRUE` (or omitted) = All the interest from the issue date to the settlement date.
+    - `FALSE` = Leaves out the whole coupon periods between the one with the issue date and the one that ends on the first interest date. It makes no difference where the first interest is paid within one period of the issue.
 
 ## How It Works:
 
@@ -49,7 +49,7 @@ The `ACCRINT` function computes the interest accrued using the formula based on 
 1. It calculates the interest for the time period between `issue` and `settlement` dates.
 2. The function accounts for the interest period and divides the annual interest by the frequency of payments.
 3. The `basis` parameter determines how days are counted in the year.
-4. The `calc_method` parameter determines whether the first interest period is included fully or calculated proportionally.
+4. Each coupon period, counted from `first_interest`, has its own number of days. The days of a part of a period are divided by those. If `first_interest` is the end of a month, all the coupon dates are.
 
 ## Examples:
 
@@ -67,7 +67,7 @@ The `ACCRINT` function computes the interest accrued using the formula based on 
 =ACCRINT(DATE(2023,1,1), DATE(2023,4,1), DATE(2023,2,15), 0.08, 500, 4, 1)
 ```
 
-**Result:** `5.11`.
+**Result:** `5.00`.
 
 ### 3. Accrued Interest using Actual/360 Basis:
 
@@ -75,9 +75,9 @@ The `ACCRINT` function computes the interest accrued using the formula based on 
 =ACCRINT(DATE(2022,1,1), DATE(2023,1,1), DATE(2022,12,1), 0.05, 100, 1, 2)
 ```
 
-**Result:** `4.86`.
+**Result:** `4.64`.
 
-### 4. Accrued Interest with `calc_method = FALSE` (Proportional First Period):
+### 4. Accrued Interest with `calc_method = FALSE`:
 
 ```excel
 =ACCRINT(DATE(2023,1,1), DATE(2023,7,1), DATE(2023,4,1), 0.06, 1000, 2, 0, FALSE)
@@ -90,7 +90,7 @@ The `ACCRINT` function computes the interest accrued using the formula based on 
 - If the `issue`, `first_interest`, or `settlement` dates are not valid dates or if `settlement` occurs before `issue`, Excel returns a `#VALUE!` or `#NUM!` error.
 - The **frequency** must be `1`, `2`, or `4`. Any other value will also result in an error.
 - The **basis** parameter determines how the number of days in a year is calculated, impacting the accrued interest.
-- The **calc_method** parameter affects whether interest is accrued for the entire first period (`TRUE`) or proportionally (`FALSE`).
+- A `settlement` on or before `issue` is `#NUM!`. `first_interest` can be before `issue`.
 
 ## Applications:
 

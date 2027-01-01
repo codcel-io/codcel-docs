@@ -210,14 +210,15 @@ Returns the text that a link in a cell shows.
 ### [INDIRECT](./lookup-and-reference-functions/indirect.md)
 Returns the reference that a text stands for.
 
-- **Purpose:** Builds a reference from text, such as a fixed column and a calculated row, or the name of a sheet in a cell.
+- **Purpose:** Builds a reference from text, such as a calculated row and column, or the name of a sheet, a range or a table column in a cell.
 
 - **Formula:** `INDIRECT(ref_text, [a1])`
-    - `ref_text` is the reference as text. Codcel needs to know its column when it generates the code.
-    - `a1` (optional) must be TRUE: references such as `R1C1` are not supported.
+    - `ref_text` is the reference as text.
+    - `a1` (optional) is FALSE for a reference such as `R1C1`.
 
 - **Example Usage:**
     - `=INDIRECT("B" & H2)` returns the cell of column B in the row that `H2` has.
+    - `=INDIRECT(ADDRESS(H2, H3))` returns the cell with that row and column.
     - `=SUM(INDIRECT("'" & H2 & "'!B2:B20"))` adds up the cells of the sheet named in `H2`.
     - `=SUMPRODUCT(ROW(INDIRECT("1:" & H2)))` adds up the numbers from 1 to `H2`.
 
