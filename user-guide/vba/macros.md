@@ -396,6 +396,7 @@ Codcel doesn't read the ribbon's own definition, so it doesn't know which button
 - [Delete and insert](#deleting-and-inserting-rows-columns-and-cells) rows, columns and cells.
 - Search with `Find`, `FindNext` and `FindPrevious`, and change text with `Replace`. As in Excel, a search starts from the settings of the one before it.
 - Reach the blank cells, constants, formulas, visible cells, last cell or cells with data validation of a range with `SpecialCells`, and the cells that differ from one in their row or column with `RowDifferences` and `ColumnDifferences`.
+- Ask whether a cell has what its data validation allows with `Validation.Value`. The macro stops with error 1004 for a custom rule, and for a rule with another formula than cells or a name.
 - Filter with `AutoFilter`, and hide and show rows and columns, also in [groups](#groups-of-rows-and-columns).
 - Merge and unmerge cells, also with `Merge True`, and read `MergeCells` and `MergeArea`. As in Excel, merging keeps the first value and `Offset` from merged cells goes past them. The macro stops with error 1004 where merged cells would be sorted, filled or partly deleted.
 - Read a formula cell after a write. It is calculated from the cells as they are at that moment.
@@ -680,6 +681,7 @@ ThisWorkbook.Names("Items").Delete
 ```
 
 - **`RefersTo`** is a `Range`, or a text with an absolute address (`=Data!$A$2:$A$20`). `RefersToR1C1` works too.
+- **`Range("A2:B5").Name`** is the name whose cells are exactly these, so `Range("A2:B5").Name.Name` is its text. As in Excel, it is error 1004 when there is none, and the first in the alphabet when there are several.
 - **A name that formulas use** can get other cells. The formulas are calculated again with them, so an output that uses the name changes.
 - **`changed_cells`** has each name that is new, changed or deleted, so the next macro finds them as they are.
 - **Lists:** `ThisWorkbook.Names` and `ws.Names` work in `For Each`, with `Count` and by number, in Excel's order. As in Excel, they include the names of print areas and filters. A macro can so delete the names whose `RefersTo` has `#REF!`. Reading the list stops the macro with error 1004 after it changed a print area or a filter, or renamed or deleted a sheet that names refer to, or copied one in a workbook with a print area, print titles or a filter.
