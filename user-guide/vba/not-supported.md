@@ -26,11 +26,12 @@ These need Excel, Windows, files or a user. Generated code has none of them.
 | `ActiveCell`, `Selection` | `ActiveCell` | Pass the cell as an argument, or use `Application.Caller` |
 | `Evaluate` of text that isn't a constant: `Evaluate("SUM(A1:A" & n & ")")` | `Evaluate of a text put together as the code runs` | Call the function through `WorksheetFunction`. Constant text [converts](./objects.md#evaluate), and in a [macro](./macros.md#evaluate) both do |
 | `GetObject`, and `CreateObject` of anything but the [objects Codcel has](./objects.md): `Dictionary`, `RegExp`, the .NET lists and `FileSystemObject` | `CreateObject (Excel.Application)` | Write the logic in VBA |
-| `FileSystemObject`'s file functions: `FileExists`, `OpenTextFile` | `the property or method FileExists` | Put the data in a sheet or [table](../tables.md) |
+| `FileSystemObject`'s file functions: `FileExists`, `OpenTextFile` | `the property or method FileExists` | Put the data in a sheet or [table](../tables.md). In a [macro](./macros.md#text-files) they work |
 | Windows API and other `Declare`d functions | `GetTickCount (a Declare'd function from kernel32)` | Remove the call. In a procedure the function calls, it [converts and raises error 453](./when-not-converted.md#dll-functions) |
-| Files: `Open`, `Print #`, `Line Input #`, `Close`, `Dir`, `FreeFile`, `Kill`, `FileLen` | `the 'Open' statement (file input/output)` | Put the data in a sheet or [table](../tables.md) |
+| Files: `Open`, `Print #`, `Line Input #`, `Close`, `Dir`, `FreeFile`, `Kill`, `FileLen` | `Open (file access)` | Put the data in a sheet or [table](../tables.md). In a [macro](./macros.md#text-files) they work |
 | `InputBox`, and `MsgBox` when its answer is used | `If MsgBox("Go on?", vbYesNo) = vbYes` | Make the value or the answer an input. A [`MsgBox` whose answer isn't used](objects.md#msgbox) is converted, and a [macro](macros.md#message-and-input-boxes) takes the answers from its request |
-| `Shell`, `Environ`, `SendKeys`, `GetSetting` | `Shell` | Remove it, or make the value an input |
+| `Shell`, `SendKeys`, `GetSetting` | `Shell` | Remove it, or make the value an input |
+| `Environ` | `Environ` | Make the value an input. A [macro](./macros.md#environ) takes it from its request |
 | Setting the clock: `Date = …`, `Time = …` | `setting the system date (Date =)` | Remove it |
 | `Stop` | `Stop` | Remove it |
 | Other workbooks: `Workbooks("…")` | `the function Workbooks` | Copy the data into this workbook |
@@ -77,7 +78,8 @@ The [123 supported functions](./functions.md) are the complete list. These are *
 | `Range("Rolling")`, when the name is a formula (`OFFSET(…)`), a constant or in another workbook | `[Rolling]` for its value, or pass the range from the formula. In a [macro](./macros.md#names) `OFFSET(…)` and `INDEX(…)` work |
 | `Sheet1.Range("A1")` (a sheet's code name) in a workbook whose code names can't be read | `Worksheets("Sheet1").Range("A1")` |
 | A `Workbook` in an array or a `Collection`, or returned by a function | `ThisWorkbook`, or [a variable](macros.md#the-workbook-in-a-variable) |
-| `ThisWorkbook.Path`, `ThisWorkbook.FullName`, `Application.UserName` | Make the value an input. In a [macro](./macros.md#the-workbook-in-a-variable) the first two can be part of the name of a file it exports |
+| `ThisWorkbook.Path`, `ThisWorkbook.FullName`, `Application.UserName` | Make the value an input. In a [macro](./macros.md#where-the-workbook-is) the first two work |
+| Document properties (`BuiltinDocumentProperties`, `CustomDocumentProperties`) | Put the value in a cell |
 | `Application.Run` with a name worked out as the code runs, in a function. In a [macro](./macros.md#running-a-macro-by-its-name) it works. `ThisWorkbook.Name` before it is fine: `"'" & ThisWorkbook.Name & "'!Report"` | A `Select Case` of the names |
 | `Names(1)`, `Names.Count`, `For Each n In Names` in a function. In a [macro](./macros.md#names) they work | `Names("TaxRate")` |
 | `Excel.WorksheetFunction` | `WorksheetFunction` |

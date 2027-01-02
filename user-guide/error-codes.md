@@ -283,13 +283,15 @@ These codes appear when generating code for a specific output target:
 **Message:** One of:
 
 - The macro {macro} was not converted to Rust ({reason})
+- Line {line} of {procedure} was not converted to Rust ({reason})
+- These macros are not in the project, as they only draw or load the ribbon: {macros}
 - The event procedure {procedure} was not converted to Rust ({reason})
 - The button {button} on {sheet} can't be clicked: its macro is {macro}, and {reason}
 - The output '{output}' ({cell}) can't be calculated after a macro, whose result has #VALUE! for it
 - A macro can't read or change these cells: {cells}
 - A macro can't write the formula {formula} to a cell: {reason}
 
-**Fix:** You see this only when you [convert macros](./vba/macros.md). A macro that was not converted has no `run_…` operation; the other macros are not affected. A macro that sets off an event procedure that was not converted stops there with error 1004, unless it turned events off. See [Events](./vba/macros.md#events). For a button that can't be clicked, assign it a `Sub` of the workbook, with a number, a text or a logical value for each argument it needs (`'AddRow 5, "x"'`). See [Buttons](./vba/macros.md#buttons). A macro that uses one of the cells listed stops there with error 1004. So does one that writes the formula named, except to a cell that was saved with it: write the formula another way, or write its value. See [Writing formulas](./vba/macros.md#writing-formulas) and [What is not supported](./vba/macros.md#what-is-not-supported).
+**Fix:** You see this only when you [convert macros](./vba/macros.md). A macro that was not converted has no `run_…` operation; the other macros are not affected. A macro that reaches a line that was not converted stops there with error 1004, and returns the changes it made before: change the line in the VBA, or check `error_number` and do the rest yourself. See [When only part of a macro converts](./vba/macros.md#when-only-part-of-a-macro-converts). A macro that sets off an event procedure that was not converted stops there with error 1004, unless it turned events off. See [Events](./vba/macros.md#events). For a button that can't be clicked, assign it a `Sub` of the workbook, with a number, a text or a logical value for each argument it needs (`'AddRow 5, "x"'`). See [Buttons](./vba/macros.md#buttons). A macro that uses one of the cells listed stops there with error 1004. So does one that writes the formula named, except to a cell that was saved with it: write the formula another way, or write its value. See [Writing formulas](./vba/macros.md#writing-formulas) and [What is not supported](./vba/macros.md#what-is-not-supported).
 
 ---
 
@@ -300,6 +302,16 @@ These codes appear when generating code for a specific output target:
 **Message:** These macros change how cells look, which their results don't have: {macros}
 
 **Fix:** Usually nothing. You see this only when you [convert macros](./vba/macros.md). A macro's result has the values of the cells it changed, not their colours, fonts, borders or widths, and nothing is printed. The rest of the macro runs as in Excel. If a colour or a font means something, have the macro write it in a cell too. See [Formatting](./vba/macros.md#formatting).
+
+---
+
+### T49 - VBA in a workbook that counts from 1904
+
+**Type:** Warning
+
+**Message:** The workbook counts its days from 1904, and its VBA may use a date as a number
+
+**Fix:** Codcel moves the workbook's dates to the 1900 system. VBA's own dates are the same in both, but a date read as a number differs from Excel's, usually by 1462. Look for `Value2` and for a `WorksheetFunction` that gives a date, and check their results. Or turn off **Use 1904 date system** in Excel, put the dates right, and generate the project again. See [VBA in a 1904 workbook](./differences/date-handling.md#vba-in-a-1904-workbook).
 
 ---
 

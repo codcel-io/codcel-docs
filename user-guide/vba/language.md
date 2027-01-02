@@ -30,7 +30,7 @@ This page lists the parts of the VBA language that Codcel converts. Anything not
 | `Variant` | Yes | Keeps VBA's types, and Empty, Null, error values and missing arguments. Overflow widens Integer to Long to Double |
 | `Object`, `Range`, `Worksheet` | Yes | See [Ranges and Objects](./objects.md) |
 | `Collection`, `Dictionary`, `Scripting.Dictionary` | Yes | Also with `As New` |
-| `Type … End Type` | Yes | With array, nested and object fields. Assigning one copies it |
+| `Type … End Type` | Yes | With array, nested and object fields, and fields named like keywords (`Type As Long`). Assigning one copies it |
 | `Enum … End Enum` | Yes | A `Long`. Both `High` and `Level.High` work |
 | `LongLong`, `LongPtr` | Yes | 64 bits, as in 64-bit Excel |
 | Your own class modules | Yes | See [Classes](#classes) |
@@ -49,7 +49,7 @@ Type suffixes (`x%`, `x&`, `x^`, `x!`, `x#`, `x@`, `x$`) work in names and numbe
 | Undeclared variables | Work as in VBA when the module has no `Option Explicit`. [Use `Option Explicit` anyway](./not-supported.md#names-codcel-doesnt-know) |
 | `DefInt`, `DefLng`, `DefStr` and the like | |
 | `Option Explicit`, `Option Base 0` or `1`, `Option Compare Binary` or `Text` | `Option Private Module` hides a module's functions from cells, as in Excel |
-| `#If`, `#ElseIf`, `#Else`, `#Const` | Read as 64-bit Excel on Windows |
+| `#If`, `#ElseIf`, `#Else`, `#Const` | Read as 64-bit Excel on Windows, with the constants in the VBA project's properties |
 
 ## Arrays
 

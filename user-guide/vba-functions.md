@@ -131,7 +131,7 @@ A formula that breaks these rules is error [T32](./error-codes.md#t32-vba-proced
 
 Codcel reads only the VBA in the workbook itself, not in other workbooks or in add-ins you have installed. Copy the functions you need into the workbook.
 
-Conditional compilation (`#If ... Then`) is read as 64-bit Excel on Windows.
+Conditional compilation (`#If ... Then`) is read as 64-bit Excel on Windows, with the constants in the VBA project's properties (**Conditional Compilation Arguments**).
 
 ## VBA that does not compute a cell
 

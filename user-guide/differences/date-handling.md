@@ -108,6 +108,17 @@ Use `--date-system` if a workbook's flag is wrong or missing. It steers the *loa
 --date-system 1904   # read serials as 1904, whatever the file says
 ```
 
+### VBA in a 1904 workbook
+
+Dates in VBA always count from 1900, also in a 1904 workbook, so most VBA gives the same results: `Range.Value`, `Format`, `DateSerial`, and a date passed to a function. These differ, and Codcel gives warning **T49** when it converts VBA in such a workbook:
+
+| VBA | Excel | Codcel |
+|---|---|---|
+| `Range("A1").Value2` of a date | Days from 1904 | Days from 1900, 1462 more |
+| `WorksheetFunction.Max` and others that give a date as a number | Days from 1904 | Days from 1900 |
+| A function that returns a `Date` to a cell | The cell shows a day four years and a day later | The cell has the right day |
+| A date given to a `WorksheetFunction` such as `EDate` | May be moved by 1462 days before it is used | Used as it is |
+
 ### What is not rebased
 
 Two categories are deliberately left alone.

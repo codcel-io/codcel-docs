@@ -111,6 +111,8 @@ A table on a [`T_` sheet](../tables.md) can't be read this way.
 | VBA | Result |
 |---|---|
 | `ThisWorkbook.Name`, `ActiveWorkbook.Name` | The file name of the workbook the project was generated from |
+| `ThisWorkbook.ReadOnly`, `ThisWorkbook.IsAddin` | False, and True for an `.xlam` or `.xla` file |
+| `ThisWorkbook.Path`, `FullName`, `Saved` and `FollowHyperlink` | In [macros](macros.md#where-the-workbook-is) only |
 | `ThisWorkbook.Names("TaxRate")`, `Names("TaxRate")`, `ws.Names("TaxRate")` | A defined name, with `Name`, `RefersTo` (`"=0.2"`), `Value` (the same text) and `RefersToRange` (error 1004 when it isn't cells). A macro can also [add, change and delete names](macros.md#names) |
 
 Use `[TaxRate]` or `Evaluate("TaxRate")` to get the value of a name that holds a constant or a formula.
@@ -268,7 +270,7 @@ They follow .NET's rules: values of different types are never equal (`1` and `1#
 
 ## FileSystemObject
 
-Only the functions that work on the text of a path are converted: `GetFileName`, `GetBaseName`, `GetExtensionName`, `GetParentFolderName`, `GetDriveName` and `BuildPath`. Those that use files, such as `FileExists` and `OpenTextFile`, are not.
+Only the functions that work on the text of a path are converted: `GetFileName`, `GetBaseName`, `GetExtensionName`, `GetParentFolderName`, `GetDriveName` and `BuildPath`. Those that use files, such as `FileExists` and `OpenTextFile`, are converted only in a [macro](./macros.md#text-files).
 
 ## MsgBox
 

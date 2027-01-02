@@ -29,12 +29,40 @@ Codcel converts these `Sub`s:
 
 - each `Public Sub` in a standard module, behind a sheet or behind the workbook;
 - each `Sub` assigned to a [button](#buttons) or another shape, `Private` ones too;
+- each `Sub` that a [ribbon button](#ribbon-buttons) runs, `Private` ones too;
 - the click of an ActiveX button, such as `CommandButton1_Click`;
 - `Workbook_Open` and `Auto_Open`, which you run yourself like any other macro (`run_workbook_open`).
 
-A `Sub` with parameters becomes an operation when no other procedure calls it, or when a button runs it. See [Arguments](#arguments).
+A `Sub` with parameters becomes an operation when no other procedure calls it, or when a button or the ribbon runs it. See [Arguments](#arguments).
 
 Warning [T47](../error-codes.md#t47-a-macro-was-not-converted-or-cant-use-a-cell) names each one that it can't convert, with the reason.
+
+### When only part of a macro converts
+
+A macro with a line that Codcel can't convert is still converted. It runs up to that line and stops there:
+
+```vba
+Sub CloseMonth()
+    Range("D1").Formula = "=SUM(A1:A3)*$B$1"
+    Range("D2").Value = Date
+    CreateObject("Outlook.Application").CreateItem(0).Send
+End Sub
+```
+
+```json
+{
+  "changed_cells": [["Data", "D1", "formula", "=SUM(A1:A3)*$B$1"], ["Data", "D1", "number", "36"], ["Data", "D2", "date", "2026-03-01"]],
+  "error_number": 1004,
+  "error_text": "Line 4 of Module1.CloseMonth wasn't converted to Rust: CreateObject (Outlook.Application)"
+}
+```
+
+- The response has everything the macro did before the line, and your outputs calculated from it. Check `error_number` before you use them, because the rest of the macro didn't run.
+- `On Error` doesn't catch this error, so a macro can't go on as if the line had worked.
+- A macro that doesn't reach the line, because it is in an `If` that isn't true, runs to its end.
+- T47 names each of these lines, and what can reach it.
+
+A macro that would do nothing before it stops isn't converted. Functions called from cells are converted whole or not at all, so a cell never shows half a result.
 
 ## Run a macro
 
@@ -67,6 +95,9 @@ You can send:
 | `changed_cells` | The `changed_cells` an earlier macro returned, to go on from there. |
 | `active_sheet` | The active sheet, if not the one the workbook was saved with. |
 | `answers` | What the macro's [message and input boxes](#message-and-input-boxes) are answered with, in order. |
+| `files` | The [text files](#text-files) the macro reads. |
+| `workbook_folder` | The [folder the workbook is in](#where-the-workbook-is), for a macro that uses `ThisWorkbook.Path` or `FullName`. |
+| `environment` | What [`Environ`](#environ) gives the macro: the name and value of each variable. |
 | The macro's own arguments | One field for each parameter. See [Arguments](#arguments). |
 
 You get back:
@@ -76,6 +107,8 @@ You get back:
 | Your project's outputs | Every output, calculated after the macro. |
 | `changed_cells` | The sheet, address, type and value of each cell the macro changed, all as text. The type is `number`, `text`, `boolean`, `date`, `time`, `currency`, `error` or `empty`. A cell with a [formula the macro wrote](#writing-formulas) comes twice: first with the type `formula` and its text, then with its value. One with a [dynamic array formula](#dynamic-array-formulas) has the type `formula2`, and all the cells it fills as its address. A [name or a table whose cells changed](#deleting-and-inserting-rows-columns-and-cells) has the type `name` or `table`: its address is where it is now, and its value is what it is called. A name the macro deleted has no sheet and no address, and neither does a table it removed; one it [renamed](#making-naming-resizing-and-removing-tables) also comes with its old name, no sheet, and its new name as the address. After a macro [adds, renames, moves or deletes a sheet](#adding-copying-renaming-moving-and-deleting-sheets), every sheet comes once with the type `sheet`, in order: its value is the name it was saved with, empty for a new one. |
 | `messages` | The text of each `MsgBox`, and of each box that asks something, in order. |
+| `files` | The [text files](#text-files) the macro wrote, changed or deleted. |
+| `links` | The addresses the macro followed with [`FollowHyperlink`](#links). None was opened. |
 | `error_number`, `error_text` | The VBA error that stopped the macro, or `0`. |
 | `output_errors` | Why an output is `null`, one line for each: a macro can leave text where an output has always been a number, or make its formula fail. |
 
@@ -98,8 +131,9 @@ curl -X POST http://localhost:3030/run_add_row \
 | A number type, `String`, `Boolean`, `Date` | A value of that type |
 | `Variant`, or no type | A text, read as the number, `true` or `false`, or date (`2025-01-31`) it stands for |
 | `Range` | The address of the cells, such as `Data!B2:C3`, or a name |
+| `Worksheet` | The sheet's name, such as `Data` |
 
-Only an `Optional` argument can be left out. Without one it needs, the macro stops before it starts, with error 449. A macro with an array, a `ParamArray`, a user-defined type or another object as a parameter isn't converted.
+Only an `Optional` argument can be left out. Without one it needs, the macro stops before it starts, with error 449. If there is no sheet of the name you give, it stops with error 9. A macro with an array, a `ParamArray`, a user-defined type or another object as a parameter isn't converted, except for the control of a [ribbon button](#ribbon-buttons).
 
 ### Message and input boxes
 
@@ -117,6 +151,112 @@ curl -X POST http://localhost:3030/run_close_month \
 
 When an answer is missing or doesn't fit, the macro stops there, whatever its `On Error` says. `error_text` has what was asked, so you can add the answer and run it again.
 
+### Text files
+
+A macro that reads and writes text files gets them from the request and gives them back in the response. It never opens a file of the computer it runs on, whatever path it names, so it works the same on every system and a request can't reach your server's files.
+
+```vba
+Sub ImportPrices()
+    Dim s As String, r As Long
+    Open ThisWorkbook.Path & "\prices.txt" For Input As #1
+    Open ThisWorkbook.Path & "\log.txt" For Output As #2
+    Do Until EOF(1)
+        Line Input #1, s
+        r = r + 1
+        Cells(r, 1).Value = CDbl(s)
+        Print #2, "Read " & s
+    Loop
+    Close
+End Sub
+```
+
+```bash
+curl -X POST http://localhost:3030/run_import_prices \
+  -H "Content-Type: application/json" \
+  -d '{"files": [["prices.txt", "text", "10\r\n20\r\n"]]}'
+```
+
+```json
+{
+  "changed_cells": [["Data", "A1", "number", "10"], ["Data", "A2", "number", "20"]],
+  "files": [["log.txt", "text", "Read 10\r\nRead 20\r\n"]],
+  "error_number": 0
+}
+```
+
+Each row of `files` has a path, a type and the text. In the request the type is `text`. In the response it is `text` for a file the macro wrote or changed, and `deleted` for one it deleted.
+
+- **Paths.** A file next to the workbook has only its name (`prices.txt`), one in a folder there `data\prices.txt`, and one elsewhere its full path (`C:\Data\prices.txt`). `/` and `\`, and upper and lower case, are the same.
+- **To go on from one macro to the next**, send the files you sent before, followed by those of the response.
+- **Statements and functions:** `Open` for `Input`, `Output` and `Append`, `Line Input #`, `Print #`, `Write #`, `Close`, `Reset`, `Name … As`, `EOF`, `LOF`, `FreeFile`, `Input`, `Dir`, `Kill`, `FileCopy`, `FileLen` and `MkDir`.
+- **`FileSystemObject`:** `CreateTextFile`, `OpenTextFile`, `FileExists`, `FolderExists`, `CreateFolder`, `DeleteFile`, `CopyFile` and `MoveFile`, and the members of `TextStream`, besides the [functions for paths](./objects.md#filesystemobject).
+- **A file that isn't in the request** is not there: opening it is error 53, and `Dir` doesn't list it. The workbook itself is there, as in Excel: `Dir` lists it and `FileExists` is True.
+- **Folders.** One is there when a file is in it or the macro made it. Writing to another doesn't fail, where Excel gives error 76.
+- **Characters** that the Windows code page (1252) lacks become the nearest it has or `?`, and error 5 in a `TextStream`, as in Excel on an English system. Text with other characters in a file you send is read as it is.
+- **`ThisWorkbook.Path`** can be part of the name of a file, also through a variable that is used for nothing else. Anywhere else, such as in a cell or a message, the request needs [the folder](#where-the-workbook-is). `Environ` and `CurDir` in the name of a file aren't converted.
+- **Size.** The generated Rust server takes requests of up to 2 MB.
+
+A macro stops at a file opened `For Binary` or `For Random`, and at `Input #`, `Get`, `Put`, `Seek`, `Lock` and `Width`. Functions called from cells can't use files.
+
+### Where the workbook is
+
+The generated code isn't a file in a folder, so a macro that uses `ThisWorkbook.Path` or `ThisWorkbook.FullName` gets the folder from the request:
+
+```vba
+Sub StampPath()
+    Range("A1").Value = "Saved in " & ThisWorkbook.Path
+End Sub
+```
+
+```bash
+curl -X POST http://localhost:3030/run_stamp_path \
+  -H "Content-Type: application/json" \
+  -d '{"workbook_folder": "C:\\Reports"}'
+```
+
+- **Without `workbook_folder`** the macro stops at such a line with error 1004, which its `On Error` doesn't catch. Codcel doesn't make a folder up.
+- **You don't need it** where the path only names a file the macro opens, saves or exports next to the workbook.
+- **It is a whole path**, such as `C:\Reports` or `\\server\share\Reports`. Nothing is read, written or looked for there, and it needn't exist.
+- **Files in that folder** are the same as their names alone: `C:\Reports\in.csv` is `in.csv` in `files`, in the request and in the response.
+- **Functions called from cells** have no request, so those that use the path aren't converted.
+
+### Environ
+
+`Environ` reads settings of the computer, such as the user's name. A macro gets them from the request:
+
+```vba
+Sub StampUser()
+    Range("A1").Value = "Run by " & Environ("USERNAME")
+End Sub
+```
+
+```bash
+curl -X POST http://localhost:3030/run_stamp_user \
+  -H "Content-Type: application/json" \
+  -d '{"environment": [["USERNAME", "someone"]]}'
+```
+
+- **The environment of the server is never read.** It can hold passwords and keys, which a macro could write to a cell.
+- **Without a value for a name** the macro stops where it uses it, with error 1004, which its `On Error` doesn't catch. The error says which name. The description of `environment` in the API lists the names in the macro's code.
+- **An empty value** is a variable that isn't set: `Environ` gives an empty text, as in Excel.
+- **Upper and lower case** are the same.
+- **By position**, `Environ(1)`, it isn't converted.
+- **Functions called from cells** have no request, so those that use `Environ` aren't converted.
+
+`Application.OperatingSystem` is always `Windows (64-bit) NT 10.00`, wherever the code runs, in functions too.
+
+### Links
+
+```vba
+Sub OpenHelp()
+    ThisWorkbook.FollowHyperlink "https://example.com/help"
+End Sub
+```
+
+`FollowHyperlink` opens nothing. The address is in `links` in the response, in the order the macro followed them, for your application to open. A macro can build an address from any text in the workbook or the request, so check it first. Codcel doesn't check that the page or file is there, where Excel gives an error when it can't open it.
+
+A place in the workbook (`"#Summary!B2"` or `"#Rates"`) is selected, as in Excel, and isn't in `links`. A call with `ExtraInfo` or `HeaderInfo` stops the macro.
+
 ### Where you can run them
 
 | Target | Macros |
@@ -125,6 +265,16 @@ When an answer is missing or doesn't fit, the macro stops there, whatever its `O
 | Dioxus web interface | Yes, each macro has a page |
 | WebAssembly library | No. A macro needs a thread of its own |
 | Excel add-ins (xlwings) | No. Excel can run the workbook's own macros |
+
+### Time limit
+
+A macro stops with error 1004 when it has run for 60 seconds, so that one that never ends can't keep your server busy. `On Error` doesn't catch this error. The changes the macro made before it stopped are returned, as for any other error.
+
+To change the limit, set the environment variable `CODCEL_MACRO_TIME_LIMIT` to a number of seconds where the macros run. `0` is no limit. The limit counts from the moment the macro starts. It is checked at each turn of a loop and each call of a procedure, so a single long step, such as sorting many rows, is finished first. The functions a macro calculates have no limit of their own, and the Rust interface below has none unless you give it one.
+
+### Macros at the same time
+
+Macros can run at the same time, each on its own copy of the workbook. Those that use module-level or `Static` variables, or `End`, wait for each other, because Excel has one set of those variables. If a function or an event procedure of the workbook uses such variables, all its macros wait for each other. The time a macro waits doesn't count towards its time limit.
 
 ### From Rust
 
@@ -149,8 +299,12 @@ A request has:
 | `changed_cells` | The cells an earlier macro changed, to go on from there. |
 | `active_sheet` | The active sheet, if not the one the workbook was saved with. |
 | `answers` | What the macro's boxes are answered with, in order. |
+| `files` | The [text files](#text-files) the macro reads. |
+| `workbook_folder` | The [folder the workbook is in](#where-the-workbook-is), for a macro that uses `ThisWorkbook.Path` or `FullName`. |
+| `environment` | What [`Environ`](#environ) gives the macro: a `Vec` of names and values. |
 | `arguments` | The macro's arguments, in order, `None` for one left out. |
 | `value_format` | The regional settings, if not the workbook's. |
+| `time_limit` | How long the macro may run. `None`, the default here, is no limit. |
 
 The response has:
 
@@ -159,6 +313,8 @@ The response has:
 | `outputs` | Every output, calculated after the macro. |
 | `changed_cells` | The sheet, address, type and value of each cell the macro changed. The type is `number`, `text`, `boolean`, `date`, `time`, `currency`, `error` or `empty`. A cell with a [formula the macro wrote](#writing-formulas) comes twice: first with the type `formula` and its text, then with its value. One with a [dynamic array formula](#dynamic-array-formulas) has the type `formula2`, and all the cells it fills as its address. A [name or a table whose cells changed](#deleting-and-inserting-rows-columns-and-cells) has the type `name` or `table`: its address is where it is now, and its value is what it is called. A name the macro deleted has no sheet and no address, and neither does a table it removed; one it [renamed](#making-naming-resizing-and-removing-tables) also comes with its old name, no sheet, and its new name as the address. After a macro [adds, renames, moves or deletes a sheet](#adding-copying-renaming-moving-and-deleting-sheets), every sheet comes once with the type `sheet`, in order: its value is the name it was saved with, empty for a new one. |
 | `messages` | The text of each `MsgBox`, and of each box that asks something, in order. |
+| `files` | The [text files](#text-files) the macro wrote, changed or deleted. |
+| `links` | The addresses the macro followed with [`FollowHyperlink`](#links). None was opened. |
 | `error_number`, `error_text` | The VBA error that stopped the macro, or `0`. |
 
 When an error stops a macro, the changes it made before are returned, as they stay in Excel.
@@ -197,6 +353,33 @@ Warning [T47](../error-codes.md#t47-a-macro-was-not-converted-or-cant-use-a-cell
 
 Codcel reads buttons from `.xlsx`, `.xlsm` and `.xlsb` workbooks, and ActiveX buttons from `.xlsx` and `.xlsm`. From the other formats, `Public Sub`s and `…_Click` procedures are converted without `BUTTONS`, `click` and `click_button`.
 
+
+## Ribbon buttons
+
+A workbook can add its own buttons to Excel's ribbon. Each `Sub` that such a control runs becomes an operation, a `Private` one too. You run it by the name of the `Sub`, not by the name of the button.
+
+```vba
+Sub OnReport(control As IRibbonControl)
+    Select Case control.ID
+        Case "btnNorth": Range("B1").Value = "North"
+        Case "btnSouth": Range("B1").Value = "South"
+    End Select
+End Sub
+```
+
+```bash
+curl -X POST http://localhost:3030/run_on_report \
+  -H "Content-Type: application/json" \
+  -d '{"control_id": "btnNorth"}'
+```
+
+- **`control_id` and `control_tag`** are the control's `ID` and `Tag`. A macro has each field only if its code, or a procedure it calls, reads it. Without the value the macro stops where it reads it, with error 1004, which `On Error` doesn't catch.
+- **The other arguments** are ordinary [arguments](#arguments): whether a box is ticked (`pressed`), the text that was typed, or the ID and the index of the item picked.
+- **The ribbon isn't drawn.** `Invalidate`, `InvalidateControl` and `ActivateTab` do nothing. A module-level variable `As IRibbonUI` has the ribbon from the start, as it has in Excel once the workbook is open.
+- **Left out:** the `Sub`s Excel runs to draw the ribbon or to load it, such as those for `getLabel`, `getEnabled` and `onLoad`. Warning T47 lists the `Public` ones. Codcel tells them by their last argument, which they give a value. `control.Context` isn't converted.
+
+Codcel doesn't read the ribbon's own definition, so it doesn't know which buttons there are. Their IDs are in the `customUI` folder of the workbook's file.
+
 ## What a macro can do
 
 - Write values with `.Value`, `.Value2` or the default property, to a cell or a range, from one value or an array. Text becomes a number, a date or a logical where Excel makes it one.
@@ -226,6 +409,7 @@ Codcel reads buttons from `.xlsx`, `.xlsm` and `.xlsb` workbooks, and ActiveX bu
 - [Run another macro by its name](#running-a-macro-by-its-name) with `Application.Run`, also when the name is worked out.
 - Turn automatic calculation off with `Application.Calculation = xlCalculationManual`. Formulas then keep their old values until `Calculate`, `Application.CalculateFull`, a sheet's or a range's `Calculate`, or automatic calculation again.
 - Set off the workbook's [event procedures](#events).
+- Read and write [text files](#text-files) that come with the request and go back with the response.
 - Find, count, name and delete [charts and shapes](#charts-and-shapes), and read a shape's place and text.
 
 All the [VBA that works in functions](./language.md) works in macros too.
@@ -612,7 +796,10 @@ A `Workbook` variable works in a procedure, at module level and as a parameter, 
 
 - **While it is `Nothing`**, using it is error 91, as in Excel. In a procedure with `On Error`, the macro stops with that error instead of going on.
 - **As a value**, it can be given to a parameter `As Workbook`, compared with `Is`, and tested with `TypeOf` and `TypeName`. A workbook in an array, a `Collection` or a `Dictionary`, and a function that returns one, are not converted.
-- **`Save`** does nothing: what the macro changed is in the response. `Saved = True` is accepted too. A macro that saves isn't converted when the workbook has a `Workbook_BeforeSave` or `Workbook_AfterSave` procedure.
+- **`Save`** does nothing but make `Saved` True: what the macro changed is in the response. A macro that saves isn't converted when the workbook has a `Workbook_BeforeSave` or `Workbook_AfterSave` procedure.
+- **`Saved`** is False once the macro has tried to change the workbook, as in Excel: also by writing the value a cell already has, or by setting `Application.Calculation`. It starts as True, or False when the request has `changed_cells`. In Excel it can also be False from the start, when the workbook has functions such as `NOW()`.
+- **`ReadOnly`** is False, and `IsAddin` is True for an `.xlam` or `.xla` file.
+- **`Path` and `FullName`** need [the folder](#where-the-workbook-is), except in the name of a file.
 - **`SaveCopyAs`** does nothing. `ThisWorkbook.Path`, `ThisWorkbook.FullName` and `Environ` can be used in the file name of `SaveCopyAs` and `ExportAsFixedFormat`, also through a variable that is used for nothing else.
 - **A loop over all workbooks** (`For Each wb In Workbooks`) has one turn, with this workbook, and `Workbooks.Count` is 1. What the loop does with other workbooks, after `If wb.Name <> ThisWorkbook.Name Then`, is left out.
 - **`Close SaveChanges:=True`** ends the macro, because Excel stops the code of a workbook that closes. `Close` without `SaveChanges:=True` isn't converted, and neither is one in a workbook with a procedure for closing, saving or deactivating it.
@@ -885,7 +1072,7 @@ Nothing is printed or exported: `PrintOut`, `PrintPreview` and `ExportAsFixedFor
 
 ## What is not supported
 
-These macros are not converted, or stop with an error when they get there:
+A macro [stops when it gets to one of these](#when-only-part-of-a-macro-converts), or isn't converted:
 
 - writing a formula whose text Codcel can't find in the code, or that Codcel can't calculate (see [above](#writing-formulas));
 - copying or filling some formulas of the workbook to a cell that didn't have them (see [above](#formulas-that-are-copied-filled-or-sorted));
@@ -898,7 +1085,7 @@ These macros are not converted, or stop with an error when they get there:
 - `Precedents`, `Dependents`, `DirectPrecedents` and `DirectDependents`;
 - `Application.InputBox` that asks for a formula or an array, or gets a number with a currency sign or a date;
 - the values of ActiveX controls (`CheckBox1.Value`), and reading how [charts and shapes](#charts-and-shapes) look;
-- other workbooks, files, pivot tables and UserForms.
+- other workbooks, files that aren't [text](#text-files), pivot tables and UserForms.
 
 A macro can't read or change the cells of a [table's](../tables.md) sheet (`T_…`); formulas that look things up there work. It also stops with error 1004 when it reads or writes a cell that is:
 
