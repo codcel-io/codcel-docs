@@ -760,6 +760,8 @@ The macro stops with error 1004 in these cases:
 
 `Sheets(Array(…))` and `SelectedSheets` have `Copy`, `Move`, `Delete`, `Visible`, `Select`, `Count` and `PrintOut`, and work in `For Each`. The macro stops with error 1004 when it changes the cells of several selected sheets in a workbook with event procedures, copies sheets together whose formulas refer to each other, or uses `Replace`, `AutoFill`, a filter or `Worksheets.Add` while several are selected.
 
+Several sheets can be hidden at once, but not shown, as in Excel: `Worksheets.Visible = True` and `Sheets(Array(…)).Visible = True` are error 1004. Show them one by one: `For Each ws In Worksheets: ws.Visible = True: Next`.
+
 `Worksheets(Array("Jan", "Feb", "Mar")).FillAcrossSheets Worksheets("Jan").Range("A1:F1")` copies cells to the same place on each of the sheets, with `xlFillWithAll`, `xlFillWithContents` or `xlFillWithFormats`.
 
 ### Protected sheets
